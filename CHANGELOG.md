@@ -15,6 +15,9 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 
 ### Recent changes
 
+- Trigger fixed pre-release APK workflow (547a4ea)
+- Correct changelog escaping and prevent push races (482237b)
+- Prevent changelog workflow push races (2bb4924)
 - Fix pre-release version code configuration (c1d4dda)
 - Add KirinClicker 1.0.1 pre-release notes (7676223)
 - Bump KirinClicker version to 1.0.1 (e84dbcc)
