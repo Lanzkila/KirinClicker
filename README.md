@@ -9,7 +9,7 @@
 | Item | Details |
 |---|---|
 | App name | KirinClicker |
-| Current version | 1.0.0 |
+| Current version | 1.0.1 |
 | Platform | Android |
 | Minimum Android | Android 8.0 (API 26) |
 | Target SDK | Android SDK 35 |
@@ -155,10 +155,3 @@ chmod +x gradlew
 **Signing note:** the initial release build uses the standard Android debug signing key so the APK can be installed for testing. Configure a private release keystore and GitHub Actions secrets before distributing production updates. A debug-signed APK is not suitable as a long-term production signing identity.
 
 </details>
-
-## Repository
-
-- [Source code](https://github.com/Lanzkila/KirinClicker)
-- [Releases](https://github.com/Lanzkila/KirinClicker/releases)
-- [GitHub Actions](https://github.com/Lanzkila/KirinClicker/actions)
-- [Release notes](https://github.com/Lanzkila/KirinClicker/tree/main/release-notes)
