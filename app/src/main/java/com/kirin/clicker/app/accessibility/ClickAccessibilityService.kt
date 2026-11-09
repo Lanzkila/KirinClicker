@@ -1,4 +1,4 @@
-package com.kirin.clicker
+package com.kirin.clicker.app.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
@@ -14,6 +14,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
+/** Android system integration for the optional floating auto-tap controller. */
 class ClickAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var windowManager: WindowManager? = null
@@ -42,8 +43,6 @@ class ClickAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // If overlay permission is granted after the service is enabled, the next
-        // window-state event creates the floating panel without requiring a restart.
         if (panel == null) showFloatingPanel()
     }
 
@@ -83,7 +82,6 @@ class ClickAccessibilityService : AccessibilityService() {
             setOnClickListener {
                 if (running) {
                     stopTapping()
-                    text = "Start"
                 } else {
                     val prefs = getSharedPreferences("kirin_clicker", MODE_PRIVATE)
                     intervalMs = prefs.getInt("interval", 500).toLong().coerceIn(100L, 3000L)
@@ -126,9 +124,7 @@ class ClickAccessibilityService : AccessibilityService() {
     private fun stopTapping() {
         running = false
         handler.removeCallbacks(tapLoop)
-        panel?.let { view ->
-            (view.getChildAt(2) as? Button)?.text = "Start"
-        }
+        panel?.let { view -> (view.getChildAt(2) as? Button)?.text = "Start" }
     }
 
     private fun removeFloatingPanel() {

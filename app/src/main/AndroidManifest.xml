@@ -6,7 +6,7 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
-            android:name=".MainActivity"
+            android:name=".app.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -14,7 +14,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".ClickAccessibilityService"
+            android:name=".app.accessibility.ClickAccessibilityService"
             android:label="Kirin Clicker Auto Tap"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
