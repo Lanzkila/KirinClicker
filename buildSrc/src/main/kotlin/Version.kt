@@ -13,4 +13,4 @@ data class AppVersion(val major: Int, val minor: Int, val patch: Int) {
         get() = major * 100_000_000 + minor * 1_000_000 + patch * 10_000 + 100
 }
 
-val currentVersion = AppVersion(major = 1, minor = 0, patch = 0)
+val currentVersion = AppVersion(major = 1, minor = 0, patch = 1)
