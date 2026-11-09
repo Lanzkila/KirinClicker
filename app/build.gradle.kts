@@ -6,6 +6,8 @@ plugins {
 
 val preReleaseBuildNumber =
     providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 1
+val isPreReleaseBuild =
+    gradle.startParameter.taskNames.any { it.contains("prerelease", ignoreCase = true) }
 
 android {
     namespace = "com.kirin.clicker"
@@ -15,7 +17,11 @@ android {
         applicationId = "com.kirin.clicker"
         minSdk = 26
         targetSdk = 35
-        versionCode = currentVersion.code
+        versionCode = if (isPreReleaseBuild) {
+            currentVersion.preReleaseCode + preReleaseBuildNumber
+        } else {
+            currentVersion.code
+        }
         versionName = currentVersion.name
     }
 
@@ -29,7 +35,6 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".prerelease"
             versionNameSuffix = "-pre.$preReleaseBuildNumber"
-            versionCode = currentVersion.preReleaseCode + preReleaseBuildNumber
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
