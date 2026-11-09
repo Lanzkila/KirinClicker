@@ -1,0 +1,92 @@
+name: KirinClicker Auto Changelog
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'CHANGELOG.md'
+      - 'release-notes/**'
+      - '.github/workflows/auto-changelog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kirinclicker-auto-changelog
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Update automatic changelog
+        id: changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          path = Path("CHANGELOG.md")
+          original = path.read_text(encoding="utf-8") if path.exists() else "# KirinClicker Changelog\n\n"
+          tags = subprocess.check_output(["git", "tag", "--sort=-v:refname"], text=True).splitlines()
+          latest = next((tag for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)), None)
+          rev_range = f"{latest}..HEAD" if latest else "HEAD"
+          raw = subprocess.check_output([
+              "git", "log", rev_range, "--no-merges", "--date=short",
+              "--pretty=format:%h%x1f%ad%x1f%s"
+          ], text=True)
+
+          ignored = ("chore(changelog):", "Trigger stable APK", "Trigger pre-release APK")
+          grouped = {}
+          for line in raw.splitlines():
+              if not line.strip():
+                  continue
+              short, day, subject = line.split("\x1f", 2)
+              if subject.startswith(ignored):
+                  continue
+              grouped.setdefault(day, []).append((short, subject))
+
+          start = "<!-- KIRINCLICKER-AUTO-CHANGELOG:START -->"
+          end = "<!-- KIRINCLICKER-AUTO-CHANGELOG:END -->"
+          generated = [start]
+          for day in sorted(grouped, reverse=True):
+              generated += [f"## {day}", "", "### Recent changes", ""]
+              generated += [f"- {subject} ({short})" for short, subject in grouped[day]]
+              generated.append("")
+          generated += [end, ""]
+          block = "\n".join(generated)
+          pattern = re.compile(re.escape(start) + r".*?" + re.escape(end) + r"\n*", re.S)
+          cleaned = pattern.sub("", original).rstrip()
+          updated = cleaned + "\n\n" + block if grouped else cleaned + "\n"
+          if updated != original:
+              path.write_text(updated, encoding="utf-8")
+              print("CHANGELOG.md updated.")
+          else:
+              print("CHANGELOG.md is already current.")
+          PY
+
+          if git diff --quiet -- CHANGELOG.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit changelog update
+        if: steps.changelog.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "chore(changelog): update recent changes [skip ci]"
+          git push

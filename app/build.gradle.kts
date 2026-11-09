@@ -1,14 +1,11 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val versionProps = Properties().apply {
-    rootProject.file("version.properties").inputStream().use(::load)
-}
+val preReleaseBuildNumber =
+    providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.kirin.clicker"
@@ -18,17 +15,30 @@ android {
         applicationId = "com.kirin.clicker"
         minSdk = 26
         targetSdk = 35
-        versionCode = versionProps.getProperty("code").toInt()
-        versionName = versionProps.getProperty("name")
+        versionCode = currentVersion.code
+        versionName = currentVersion.name
     }
 
     buildFeatures { compose = true }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("prerelease") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".prerelease"
+            versionNameSuffix = "-pre.$preReleaseBuildNumber"
+            versionCode = currentVersion.preReleaseCode + preReleaseBuildNumber
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     kotlinOptions { jvmTarget = "17" }
 }
 
