@@ -15,6 +15,7 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 
 ### Recent changes
 
+- Add CI verification for debug, stable and pre-release APK variants (d7be05a)
 - Fix app entry import and make release publishing opt-in for manual builds (e45e937)
 - Separate versioning, changelog and stable/pre-release APK pipelines (10d0c22)
 - Organize app, core and feature source packages (4ad4329)
