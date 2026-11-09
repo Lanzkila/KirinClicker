@@ -41,7 +41,11 @@ class ClickAccessibilityService : AccessibilityService() {
         showFloatingPanel()
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // If overlay permission is granted after the service is enabled, the next
+        // window-state event creates the floating panel without requiring a restart.
+        if (panel == null) showFloatingPanel()
+    }
 
     override fun onInterrupt() {
         stopTapping()
