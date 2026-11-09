@@ -1,0 +1,11 @@
+default_platform(:android)
+
+platform :android do
+  desc "Build KirinClicker debug APK"
+  lane :debug do
+    gradle(
+      task: ":app:assembleDebug",
+      print_command: false
+    )
+  end
+end

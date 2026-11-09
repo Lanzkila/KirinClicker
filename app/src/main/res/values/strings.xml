@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Kirin Clicker</string>
+    <string name="accessibility_description">Performs repeated screen taps only after you explicitly start the Kirin Clicker floating control.</string>
+</resources>
