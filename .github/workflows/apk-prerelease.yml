@@ -6,6 +6,12 @@ on:
     paths:
       - '.kirin-prerelease-trigger'
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish the Pre-release GitHub Release after the APK build succeeds
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -93,6 +99,7 @@ jobs:
           retention-days: 30
 
       - name: Publish Pre-release GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.release.outputs.pre_version }}

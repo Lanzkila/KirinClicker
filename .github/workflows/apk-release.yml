@@ -6,6 +6,12 @@ on:
     paths:
       - '.kirin-release-trigger'
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish the Stable GitHub Release after the APK build succeeds
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -76,6 +82,7 @@ jobs:
           retention-days: 90
 
       - name: Publish Stable GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.release.outputs.version }}
