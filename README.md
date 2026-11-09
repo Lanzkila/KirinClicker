@@ -1,84 +1,164 @@
 # KirinClicker
 
-A modern Android app combining an **Auto Clicker** and a **Clicker Game**.
+**KirinClicker** is an Android application that brings together two simple experiences in one Material 3 interface: an **Auto Clicker** for automated screen tapping and a **Clicker Game** for casual tapping and progression.
 
-## Project structure
+> Configure your tapping interval, control the accessibility-based floating panel, or switch to the built-in clicker game.
 
-- app/ — Android entry points and platform integrations, including MainActivity, Accessibility Service, floating overlay and Android permissions.
-- core/ — shared app foundation: navigation, theme and reusable UI components.
-- feature/ — independent app features such as Auto Clicker and Clicker Game.
+## App information
 
-Source layout:
+| Item | Details |
+|---|---|
+| App name | KirinClicker |
+| Current version | 1.0.0 |
+| Platform | Android |
+| Minimum Android | Android 8.0 (API 26) |
+| Target SDK | Android SDK 35 |
+| UI | Jetpack Compose + Material 3 |
+| Language | Kotlin |
+| License | See repository license, if provided |
 
-    app/src/main/java/com/kirin/clicker/
-    ├── app/
-    │   ├── MainActivity.kt
-    │   └── accessibility/ClickAccessibilityService.kt
-    ├── core/
-    │   ├── navigation/KirinBottomNavigation.kt
-    │   └── ui/
-    │       ├── KirinComponents.kt
-    │       └── KirinTheme.kt
-    └── feature/
-        ├── autoclicker/AutoClickerScreen.kt
-        └── clickergame/ClickerGameScreen.kt
+## Main features
 
-## Features
+- **Auto Clicker** — configure the tap interval from 100 ms to 3000 ms.
+- **Floating controls** — use the accessibility-powered panel to start, stop, or hide the controls.
+- **Clicker Game** — tap to earn coins, improve tap power, and progress through levels.
+- **Local progress** — game progress is saved on the device.
+- **Material 3 UI** — switch between Auto Clicker and Game from the app navigation.
 
-- Auto Clicker with configurable interval (100–3000 ms).
-- Floating Accessibility control with explicit Start / Stop actions.
-- Clicker Game with coins, tap power, levels and locally saved progress.
-- Material 3 interface with Auto and Game navigation.
+<details>
+<summary><strong>Auto Clicker — how it works</strong></summary>
 
-## Build and release automation
+1. Open KirinClicker.
+2. Enable **Kirin Clicker Auto Tap** in Android Accessibility settings.
+3. Allow the app to display over other apps when Android requests this permission.
+4. Once the accessibility service connects, use the floating control panel.
+5. Set the tapping interval (100–3000 ms).
+6. Press **Start** when you are ready. Press **Stop** to stop tapping.
 
-Three independent GitHub Actions workflows are used:
+**Important:** tapping does not begin automatically when the service connects. You must explicitly press **Start**. The current implementation performs taps at the centre of the screen.
 
-- Auto Changelog — updates CHANGELOG.md from recent commits.
-- Stable APK Release — builds the stable APK and publishes a non-prerelease GitHub Release.
-- Pre-release APK — builds the separate pre-release APK and publishes a prerelease.
+</details>
 
-The workflows are triggered manually from Actions, or by updating the matching trigger file on main:
+<details>
+<summary><strong>Clicker Game — gameplay</strong></summary>
 
-- .kirin-release-trigger — Stable APK release.
-- .kirin-prerelease-trigger — Pre-release APK.
+- Tap to collect coins.
+- Upgrade tap power to earn more from each tap.
+- Progress through levels.
+- Your game progress is stored locally on your device.
 
-## Versioning
+</details>
 
-The only version source is buildSrc/src/main/kotlin/Version.kt. Update major, minor and patch there for the next stable release. app/build.gradle.kts reads the version and version code from that file.
+<details>
+<summary><strong>Project structure</strong></summary>
 
-## Release notes
+The source code is separated by responsibility:
 
-- Stable notes: release-notes/stable/vX.Y.Z.md
-- Pre-release notes: release-notes/pre-release/vX.Y.Z-pre.N.md
+```text
+app/src/main/java/com/kirin/clicker/
+├── app/
+│   ├── MainActivity.kt
+│   └── accessibility/
+│       └── ClickAccessibilityService.kt
+├── core/
+│   ├── navigation/
+│   │   └── KirinBottomNavigation.kt
+│   └── ui/
+│       ├── KirinComponents.kt
+│       └── KirinTheme.kt
+└── feature/
+    ├── autoclicker/
+    │   └── AutoClickerScreen.kt
+    └── clickergame/
+        └── ClickerGameScreen.kt
+```
 
-Stable release notes are required and validated before publishing. Pre-release notes can be prepared in advance or generated automatically from Git history.
+- **app/** — Android entry points and platform-specific integrations, including the Activity and Accessibility Service.
+- **core/** — shared app foundation such as navigation, theme, and reusable UI components.
+- **feature/** — individual app features. New feature modules or add-ons belong here.
 
-## Build locally
+</details>
 
-- Android Studio with JDK 17.
-- Android SDK 35.
-- Minimum Android version: 8.0 (API 26).
+<details>
+<summary><strong>Versioning and release notes</strong></summary>
 
-    chmod +x gradlew
-    ./gradlew :app:assembleDebug
+The app version is maintained in one place:
+
+`buildSrc/src/main/kotlin/Version.kt`
+
+Update the major, minor, or patch value in `currentVersion` for the next stable version. Gradle reads the app version and version code from this file.
+
+Release notes are grouped by release channel:
+
+- Stable: `release-notes/stable/vX.Y.Z.md`
+- Pre-release: `release-notes/pre-release/vX.Y.Z-pre.N.md`
+
+Stable publishing validates that a matching release-notes file exists. Pre-release notes may be prepared ahead of time or generated from Git history by the workflow.
+
+</details>
+
+<details>
+<summary><strong>GitHub Actions and APK builds</strong></summary>
+
+The repository uses three separate workflows:
+
+| Workflow | Purpose |
+|---|---|
+| Auto Changelog | Updates `CHANGELOG.md` from recent commits. |
+| Stable APK Release | Builds the stable APK and can publish a standard GitHub Release. |
+| Pre-release APK | Builds the pre-release APK and can publish a GitHub prerelease. |
+
+You can start workflows manually from the **Actions** tab. Push-triggered publishing uses these trigger files:
+
+- `.kirin-release-trigger` — stable release.
+- `.kirin-prerelease-trigger` — pre-release.
+
+The CI workflow also checks the Debug, Stable, and Pre-release build variants.
+
+</details>
+
+<details>
+<summary><strong>Build locally</strong></summary>
+
+**Requirements**
+
+- Android Studio
+- JDK 17
+- Android SDK 35
+
+**Build commands**
+
+Debug APK:
+
+```bash
+./gradlew :app:assembleDebug
+```
 
 Stable APK:
 
-    ./gradlew :app:assembleRelease
+```bash
+./gradlew :app:assembleRelease
+```
 
 Pre-release APK:
 
-    ./gradlew :app:assemblePrerelease
+```bash
+./gradlew :app:assemblePrerelease
+```
 
-The initial release build is signed using the standard Android debug signing key so the APK can be installed. Configure a private signing key before distributing production updates.
+On systems where the Gradle wrapper is not executable yet:
 
-## Enable Auto Clicker
+```bash
+chmod +x gradlew
+```
 
-1. Open Kirin Clicker.
-2. Open Android Accessibility settings and enable **Kirin Clicker Auto Tap**.
-3. Allow display over other apps.
-4. The floating panel appears after the Accessibility service connects.
-5. Press **Start** to tap the center of the screen at the configured interval. Press **Stop** to stop immediately.
+**Signing note:** the initial release build uses the standard Android debug signing key so the APK can be installed for testing. Configure a private release keystore and GitHub Actions secrets before distributing production updates. A debug-signed APK is not suitable as a long-term production signing identity.
 
-The service does not start tapping automatically. You must explicitly press Start.
+</details>
+
+## Repository
+
+- [Source code](https://github.com/Lanzkila/KirinClicker)
+- [Releases](https://github.com/Lanzkila/KirinClicker/releases)
+- [GitHub Actions](https://github.com/Lanzkila/KirinClicker/actions)
+- [Release notes](https://github.com/Lanzkila/KirinClicker/tree/main/release-notes)
