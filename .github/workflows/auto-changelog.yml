@@ -38,9 +38,9 @@ jobs:
           import subprocess
 
           path = Path("CHANGELOG.md")
-          original = path.read_text(encoding="utf-8") if path.exists() else "# KirinClicker Changelog\n\n"
+          original = path.read_text(encoding="utf-8") if path.exists() else "# KirinClicker Changelog\\n\\n"
           tags = subprocess.check_output(["git", "tag", "--sort=-v:refname"], text=True).splitlines()
-          latest = next((tag for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)), None)
+          latest = next((tag for tag in tags if re.fullmatch(r"v\\d+\\.\\d+\\.\\d+", tag)), None)
           rev_range = f"{latest}..HEAD" if latest else "HEAD"
           raw = subprocess.check_output([
               "git", "log", rev_range, "--no-merges", "--date=short",
@@ -52,7 +52,7 @@ jobs:
           for line in raw.splitlines():
               if not line.strip():
                   continue
-              short, day, subject = line.split("\x1f", 2)
+              short, day, subject = line.split("\\x1f", 2)
               if subject.startswith(ignored):
                   continue
               grouped.setdefault(day, []).append((short, subject))
@@ -65,10 +65,10 @@ jobs:
               generated += [f"- {subject} ({short})" for short, subject in grouped[day]]
               generated.append("")
           generated += [end, ""]
-          block = "\n".join(generated)
-          pattern = re.compile(re.escape(start) + r".*?" + re.escape(end) + r"\n*", re.S)
+          block = "\\n".join(generated)
+          pattern = re.compile(re.escape(start) + r".*?" + re.escape(end) + r"\\n*", re.S)
           cleaned = pattern.sub("", original).rstrip()
-          updated = cleaned + "\n\n" + block if grouped else cleaned + "\n"
+          updated = cleaned + "\\n\\n" + block if grouped else cleaned + "\\n"
           if updated != original:
               path.write_text(updated, encoding="utf-8")
               print("CHANGELOG.md updated.")
@@ -84,9 +84,24 @@ jobs:
 
       - name: Commit changelog update
         if: steps.changelog.outputs.changed == 'true'
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md
           git commit -m "chore(changelog): update recent changes [skip ci]"
-          git push
+
+          # Rebase on the latest main before pushing. Retry if another workflow
+          # updates main between the fetch and push operations.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying against latest main."
+          done
+
+          echo "::error::Unable to push changelog after 3 attempts."
+          exit 1
