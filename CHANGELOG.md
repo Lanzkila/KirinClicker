@@ -15,6 +15,7 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 
 ### Recent changes
 
+- Fix app entry import and make release publishing opt-in for manual builds (e45e937)
 - Separate versioning, changelog and stable/pre-release APK pipelines (10d0c22)
 - Organize app, core and feature source packages (4ad4329)
 - Show floating control after overlay permission is granted (9520431)
