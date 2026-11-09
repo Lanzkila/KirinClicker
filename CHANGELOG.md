@@ -2,17 +2,6 @@
 
 All notable app changes are tracked here. The Auto Changelog workflow updates the recent development section from Git commits.
 
-<!-- KIRINCLICKER-AUTO-CHANGELOG:START -->
-## 2026-11-10
-
-### Recent changes
-
-- Added separated Stable APK and Pre-release APK release workflows.
-- Added Version.kt as the single source of truth for app versioning.
-- Added dedicated stable and pre-release release-notes folders.
-- Added an independent automatic changelog workflow.
-<!-- KIRINCLICKER-AUTO-CHANGELOG:END -->
-
 ## 1.0.0
 
 - Initial KirinClicker Android project.
@@ -20,3 +9,17 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 - Added Accessibility-based floating Start / Stop control.
 - Added Clicker Game with persistent coins, tap power and levels.
 - Added modern Material 3 interface.
+
+<!-- KIRINCLICKER-AUTO-CHANGELOG:START -->
+## 2026-11-10
+
+### Recent changes
+
+- Separate versioning, changelog and stable/pre-release APK pipelines (10d0c22)
+- Organize app, core and feature source packages (4ad4329)
+- Show floating control after overlay permission is granted (9520431)
+- Fix Material 3 opt-in for app bar (c8e136a)
+- Build KirinClicker Android app and automate APK releases (b61c926)
+- Initial commit (46ba451)
+
+<!-- KIRINCLICKER-AUTO-CHANGELOG:END -->
