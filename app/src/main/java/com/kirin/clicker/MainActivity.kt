@@ -31,6 +31,7 @@ private val Purple = Color(0xFF6750A4)
 private val Background = Color(0xFFF7F5FB)
 private val Dark = Color(0xFF211B2B)
 
+@OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
