@@ -15,6 +15,10 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 
 ### Recent changes
 
+- Fix pre-release version code configuration (c1d4dda)
+- Add KirinClicker 1.0.1 pre-release notes (7676223)
+- Bump KirinClicker version to 1.0.1 (e84dbcc)
+- Remove repository links and update app version in README (a47f890)
 - Rewrite README as app information with collapsible sections (23cc3a5)
 - Add CI verification for debug, stable and pre-release APK variants (d7be05a)
 - Fix app entry import and make release publishing opt-in for manual builds (e45e937)
