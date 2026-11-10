@@ -9,6 +9,17 @@ val preReleaseBuildNumber =
 val isPreReleaseBuild =
     gradle.startParameter.taskNames.any { it.contains("prerelease", ignoreCase = true) }
 
+val releaseStoreFile = providers.environmentVariable("KIRIN_RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("KIRIN_RELEASE_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("KIRIN_RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("KIRIN_RELEASE_KEY_PASSWORD").orNull
+val hasReleaseSigning = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.kirin.clicker"
     compileSdk = 35
@@ -25,11 +36,31 @@ android {
         versionName = currentVersion.name
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("production") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildFeatures { compose = true }
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("production")
+            } else {
+                logger.warn(
+                    "KirinClicker: production keystore not configured; using debug signing. " +
+                        "Set KIRIN_RELEASE_STORE_FILE, KIRIN_RELEASE_STORE_PASSWORD, " +
+                        "KIRIN_RELEASE_KEY_ALIAS, and KIRIN_RELEASE_KEY_PASSWORD for production builds."
+                )
+                signingConfigs.getByName("debug")
+            }
         }
         create("prerelease") {
             initWith(getByName("release"))
