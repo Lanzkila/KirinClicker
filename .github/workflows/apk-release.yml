@@ -57,8 +57,33 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
 
-      - name: Build Stable APK
+      - name: Decode production signing keystore
+        env:
+          KIRIN_RELEASE_KEYSTORE_BASE64: ${{ secrets.KIRIN_RELEASE_KEYSTORE_BASE64 }}
         run: |
+          set -euo pipefail
+          test -n "$KIRIN_RELEASE_KEYSTORE_BASE64" || {
+            echo "::error::Missing GitHub Actions secret KIRIN_RELEASE_KEYSTORE_BASE64."
+            exit 1
+          }
+          KEYSTORE_PATH="$RUNNER_TEMP/kirin-clicker-release.jks"
+          printf '%s' "$KIRIN_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH" || {
+            echo "::error::Decoded release keystore is empty."
+            exit 1
+          }
+          echo "KIRIN_RELEASE_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build Stable APK
+        env:
+          KIRIN_RELEASE_STORE_PASSWORD: ${{ secrets.KIRIN_RELEASE_STORE_PASSWORD }}
+          KIRIN_RELEASE_KEY_ALIAS: ${{ secrets.KIRIN_RELEASE_KEY_ALIAS }}
+          KIRIN_RELEASE_KEY_PASSWORD: ${{ secrets.KIRIN_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KIRIN_RELEASE_STORE_PASSWORD"
+          test -n "$KIRIN_RELEASE_KEY_ALIAS"
+          test -n "$KIRIN_RELEASE_KEY_PASSWORD"
           chmod +x gradlew
           gradle :app:assembleRelease --no-daemon
 
