@@ -152,6 +152,13 @@ On systems where the Gradle wrapper is not executable yet:
 chmod +x gradlew
 ```
 
-**Signing note:** the initial release build uses the standard Android debug signing key so the APK can be installed for testing. Configure a private release keystore and GitHub Actions secrets before distributing production updates. A debug-signed APK is not suitable as a long-term production signing identity.
+**Release signing:** stable APKs use a dedicated production keystore when the following environment variables are configured:
+
+- `KIRIN_RELEASE_STORE_FILE` — path to the private `.jks` keystore.
+- `KIRIN_RELEASE_STORE_PASSWORD` — keystore password.
+- `KIRIN_RELEASE_KEY_ALIAS` — signing key alias.
+- `KIRIN_RELEASE_KEY_PASSWORD` — signing key password.
+
+For GitHub Actions, store the keystore as a Base64 GitHub Actions secret named `KIRIN_RELEASE_KEYSTORE_BASE64`, then decode it to a runner-temporary file before invoking `assembleRelease`. Add the other four values as Actions secrets/variables and expose them as environment variables to the Gradle build step. Never commit the keystore or passwords to the repository. Until those values are configured, stable builds deliberately fall back to debug signing for development/testing and are **not production-signed**. Pre-release builds continue to use the debug key and a separate application ID.
 
 </details>
