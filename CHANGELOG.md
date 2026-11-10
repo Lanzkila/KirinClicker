@@ -15,6 +15,7 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 
 ### Recent changes
 
+- Clarify required release signing secrets (f236efa)
 - Require private keystore for stable APK releases (a428516)
 - Note release signing preparation in pre-release notes (5857255)
 - Document production APK signing setup (348387b)
