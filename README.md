@@ -159,6 +159,6 @@ chmod +x gradlew
 - `KIRIN_RELEASE_KEY_ALIAS` — signing key alias.
 - `KIRIN_RELEASE_KEY_PASSWORD` — signing key password.
 
-For GitHub Actions, store the keystore as a Base64 GitHub Actions secret named `KIRIN_RELEASE_KEYSTORE_BASE64`, then decode it to a runner-temporary file before invoking `assembleRelease`. Add the other four values as Actions secrets/variables and expose them as environment variables to the Gradle build step. Never commit the keystore or passwords to the repository. Until those values are configured, stable builds deliberately fall back to debug signing for development/testing and are **not production-signed**. Pre-release builds continue to use the debug key and a separate application ID.
+For GitHub Actions, store the keystore as a Base64 GitHub Actions secret named `KIRIN_RELEASE_KEYSTORE_BASE64`, then decode it to a runner-temporary file before invoking `assembleRelease`. Add the remaining three values (`KIRIN_RELEASE_STORE_PASSWORD`, `KIRIN_RELEASE_KEY_ALIAS`, and `KIRIN_RELEASE_KEY_PASSWORD`) as Actions secrets and expose them as environment variables to the Gradle build step. Never commit the keystore or passwords to the repository. Until those values are configured, stable builds deliberately fall back to debug signing for development/testing and are **not production-signed**. Pre-release builds continue to use the debug key and a separate application ID.
 
 </details>
