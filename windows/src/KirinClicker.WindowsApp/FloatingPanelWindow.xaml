@@ -25,7 +25,7 @@
                 <TextBlock Text="{Binding EngineStateText}" Foreground="#62D4B1" FontSize="13"
                            FontWeight="Bold" VerticalAlignment="Center" />
                 <TextBlock Text="  ·  " Foreground="#94A8BE" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding ClickCount, StringFormat={}{0:N0} clicks}"
+                <TextBlock Text="{Binding ClickCountLabel}"
                            Foreground="#F1F6FC" VerticalAlignment="Center" />
             </StackPanel>
             <WrapPanel Grid.Row="2">
