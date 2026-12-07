@@ -26,19 +26,19 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
 
@@ -74,6 +74,11 @@ jobs:
           }
           echo "KIRIN_RELEASE_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
+      - name: Run Android Lint and unit tests
+        run: |
+          chmod +x gradlew
+          gradle :app:lintDebug :app:testDebugUnitTest --no-daemon
+
       - name: Build Stable APK
         env:
           KIRIN_RELEASE_STORE_PASSWORD: ${{ secrets.KIRIN_RELEASE_STORE_PASSWORD }}
@@ -87,19 +92,36 @@ jobs:
           chmod +x gradlew
           gradle :app:assembleRelease --no-daemon
 
-      - name: Prepare stable APK
+      - name: Verify production signature and prepare stable APK
         shell: bash
+        env:
+          KIRIN_RELEASE_STORE_PASSWORD: ${{ secrets.KIRIN_RELEASE_STORE_PASSWORD }}
+          KIRIN_RELEASE_KEY_ALIAS: ${{ secrets.KIRIN_RELEASE_KEY_ALIAS }}
         run: |
           set -euo pipefail
           VERSION="${{ steps.release.outputs.version }}"
           APK="app/build/outputs/apk/release/app-release.apk"
           [[ -f "$APK" ]] || { echo "::error::Stable APK not found: $APK"; exit 1; }
+          [[ -s "$KIRIN_RELEASE_STORE_FILE" ]] || { echo "::error::Production keystore file is missing."; exit 1; }
           mkdir -p artifacts/stable
-          cp "$APK" "artifacts/stable/KirinClicker-$VERSION-stable.apk"
-          sha256sum "artifacts/stable/KirinClicker-$VERSION-stable.apk" > "artifacts/stable/SHA256SUMS.txt"
+          FINAL_APK="artifacts/stable/KirinClicker-$VERSION-stable.apk"
+          cp "$APK" "$FINAL_APK"
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          [[ -x "$APKSIGNER" ]] || { echo "::error::apksigner was not found in the Android SDK."; exit 1; }
+          "$APKSIGNER" verify --verbose --print-certs "$FINAL_APK" > artifacts/stable/SIGNATURE.txt
+
+          EXPECTED_CERT_SHA="$(keytool -exportcert -keystore "$KIRIN_RELEASE_STORE_FILE" -alias "$KIRIN_RELEASE_KEY_ALIAS" -storepass "$KIRIN_RELEASE_STORE_PASSWORD" | sha256sum | awk '{print $1}')"
+          ACTUAL_CERT_SHA="$(sed -nE 's/.*certificate SHA-256 digest: ([[:xdigit:]: ]+).*/\1/p' artifacts/stable/SIGNATURE.txt | head -n 1 | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          [[ -n "$ACTUAL_CERT_SHA" ]] || { echo "::error::Unable to read APK signer certificate digest."; cat artifacts/stable/SIGNATURE.txt; exit 1; }
+          [[ "$EXPECTED_CERT_SHA" == "$ACTUAL_CERT_SHA" ]] || {
+            echo "::error::APK signature does not match the configured production keystore."
+            exit 1
+          }
+          sha256sum "$FINAL_APK" > artifacts/stable/SHA256SUMS.txt
 
       - name: Upload stable APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KirinClicker-${{ steps.release.outputs.version }}-stable
           path: artifacts/stable/*
