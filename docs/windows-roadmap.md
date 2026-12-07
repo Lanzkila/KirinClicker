@@ -178,14 +178,14 @@ Kriteria selesai: gameplay dan progress stabil serta tidak mengubah data Android
 ---
 
 # FASA W6 — UI Consistency dan Accessibility
-Status: [TODO]
+Status: [WIP]
 
-- [TODO] Tetapkan identiti visual KirinClicker yang selari dengan Android tetapi native kepada Windows.
-- [TODO] Sediakan navigation Auto Clicker, Game dan Settings.
-- [TODO] Seragamkan label, istilah, icon, warna status dan mesej ralat.
+- [WIP] Tetapkan identiti visual KirinClicker yang selari dengan Android tetapi native kepada Windows; warna gelap, card dan accent theme telah dibuat.
+- [WIP] Sediakan navigation tab Auto Clicker, Clicker Game dan Settings dalam WPF.
+- [WIP] Seragamkan label, warna status dan mesej ralat untuk fungsi preview.
 - [TODO] Uji keyboard-only navigation dan screen reader Windows yang disokong.
 - [TODO] Pastikan focus order, accessible name, contrast dan scaling dipenuhi.
-- [TODO] Sediakan empty, loading, error, permission dan disconnected states.
+- [WIP] Paparkan loading, engine state dan error status; empty state serta state window/permission tambahan belum ada.
 - [TODO] Pastikan UI tidak freeze semasa click engine aktif atau semasa operasi storage.
 
 Kriteria selesai: UI konsisten, boleh digunakan dengan keyboard/accessibility tools dan tidak mengganggu thread input.
@@ -196,12 +196,12 @@ Kriteria selesai: UI konsisten, boleh digunakan dengan keyboard/accessibility to
 Status: [WIP]
 
 ## Automated tests
-- [TODO] Unit test interval validation, scheduling, cancellation dan state transition.
+- [WIP] Tambah unit test interval validation, Start/Stop, Pause/Resume dan cancellation; keputusan Windows CI masih belum disahkan.
 - [TODO] Unit test coordinate transform, DPI scaling dan multi-monitor mapping.
-- [TODO] Unit test settings/profile serialization, migration dan corrupted data.
-- [TODO] Unit test Clicker Game economy, upgrade, reset dan overflow.
+- [WIP] Tambah round-trip storage test dan corrupted-file preservation test; schema migration/profile test belum dibuat.
+- [WIP] Tambah tests coin tap, upgrade atomicity, reset-state foundation, sanitation dan overflow; keputusan CI masih menunggu.
 - [TODO] Integration test hotkey registration/unregistration dan input engine melalui test abstraction.
-- [TODO] Tambah regression test untuk setiap bug yang dibaiki.
+- [WIP] Sediakan test project dan regression test awal; tambah test bagi setiap isu yang ditemui selepas run pertama.
 
 ## Manual verification
 - [TODO] Uji Windows minimum yang dipilih pada mesin fizikal.
@@ -227,8 +227,8 @@ Status: [WIP]
 - [TODO] Jangan masukkan certificate/private key ke repository atau log CI.
 
 ## Release workflow
-- [TODO] Tambah workflow Windows CI/release yang berasingan daripada Android.
-- [TODO] Jalankan analyzer, tests dan Release build sebelum packaging.
+- [WIP] Tambah `.github/workflows/windows-ci.yml` yang berasingan; runner Windows perlu mengesahkan restore/build/test/publish.
+- [WIP] Windows CI menjalankan unit tests serta publish Release x64 self-contained preview; analyzer dan release packaging masih TODO.
 - [TODO] Hasilkan checksum dan manifest versi.
 - [TODO] Sediakan Windows pre-release untuk ujian sebelum Stable.
 - [TODO] Sediakan release notes Windows di bawah docs atau release-notes yang ditetapkan.
