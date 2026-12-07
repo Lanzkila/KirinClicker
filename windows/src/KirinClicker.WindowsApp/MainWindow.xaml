@@ -119,7 +119,7 @@
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="TOTAL CLICKS" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="Bold" />
-                                <TextBlock Text="{Binding ClickCount, StringFormat={}{0:N0}}" FontSize="38" FontWeight="Bold" Margin="0,7,0,0" />
+                                <TextBlock Text="{Binding ClickCountLabel}" FontSize="38" FontWeight="Bold" Margin="0,7,0,0" />
                                 <TextBlock Text="Count for the current run" Foreground="{StaticResource MutedBrush}" FontSize="12" />
                             </StackPanel>
                         </Border>
@@ -145,7 +145,7 @@
                             <TextBlock Text="Clicker Game" FontSize="22" FontWeight="Bold" />
                             <TextBlock Text="Tap to earn coins and upgrade your tap power."
                                        Foreground="{StaticResource MutedBrush}" Margin="0,6,0,28" />
-                            <TextBlock Text="{Binding Coins, StringFormat={}{0:N0}}" FontSize="54"
+                            <TextBlock Text="{Binding CoinsLabel}" FontSize="54"
                                        FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
                             <TextBlock Text="COINS" FontSize="11" FontWeight="Bold"
                                        Foreground="{StaticResource MutedBrush}" Margin="0,0,0,24" />
@@ -157,19 +157,19 @@
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="PROGRESSION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="{Binding Level, StringFormat=LEVEL {0:N0}}" FontSize="27"
+                                <TextBlock Text="{Binding LevelLabel}" FontSize="27"
                                            FontWeight="Bold" Margin="0,8,0,14" />
                                 <ProgressBar Value="{Binding GameProgress}" Maximum="100" Height="10" />
-                                <TextBlock Text="{Binding GameProgress, StringFormat={}{0}% to next level}"
+                                <TextBlock Text="{Binding GameProgressLabel}"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardStyle}" Margin="0">
                             <StackPanel>
                                 <TextBlock Text="TAP POWER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="{Binding TapPower, StringFormat=x{0}}" FontSize="32"
+                                <TextBlock Text="{Binding TapPowerLabel}" FontSize="32"
                                            FontWeight="Bold" Margin="0,7,0,3" />
-                                <TextBlock Text="{Binding UpgradeCost, StringFormat=Upgrade cost: {0:N0} coins}"
+                                <TextBlock Text="{Binding UpgradeCostLabel}"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,0,0,16" />
                                 <Button Content="Upgrade tap power" Command="{Binding UpgradeGameCommand}" />
                                 <Button Content="Reset game" Command="{Binding ResetGameCommand}"
