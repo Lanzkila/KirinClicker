@@ -31,6 +31,8 @@ public sealed class ClickEngine : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(settings);
         settings.Validate();
+        var startSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
         lock (_sync)
         {
             if (_worker is { IsCompleted: false })
@@ -41,9 +43,15 @@ public sealed class ClickEngine : IAsyncDisposable
             _isPaused = false;
             Interlocked.Exchange(ref _clickCount, 0);
             var token = _cancellation.Token;
-            _worker = Task.Run(() => RunAsync(settings, token), CancellationToken.None);
+            _worker = Task.Run(async () =>
+            {
+                await startSignal.Task.ConfigureAwait(false);
+                await RunAsync(settings, token).ConfigureAwait(false);
+            }, CancellationToken.None);
         }
+
         StateChanged?.Invoke(ClickEngineState.Running);
+        startSignal.TrySetResult();
     }
 
     public void Pause()
