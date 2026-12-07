@@ -102,7 +102,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public long ClickCount
     {
         get => _clickCount;
-        private set => SetProperty(ref _clickCount, value);
+        private set
+        {
+            if (SetProperty(ref _clickCount, value))
+                OnPropertyChanged(nameof(ClickCountLabel));
+        }
     }
 
     public string StatusMessage
@@ -148,11 +152,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
 
     public string EngineStateText => !IsRunning ? "STOPPED" : IsPaused ? "PAUSED" : "RUNNING";
+    public string ClickCountLabel => $"{ClickCount:N0} clicks";
     public long Coins => _gameState.Coins;
+    public string CoinsLabel => $"{Coins:N0}";
     public int TapPower => _gameState.TapPower;
+    public string TapPowerLabel => $"x{TapPower}";
     public long UpgradeCost => _gameState.UpgradeCost;
+    public string UpgradeCostLabel => $"Upgrade cost: {UpgradeCost:N0} coins";
     public long Level => (_gameState.Coins / 100) + 1;
+    public string LevelLabel => $"LEVEL {Level:N0}";
     public int GameProgress => (int)(_gameState.Coins % 100);
+    public string GameProgressLabel => $"{GameProgress}% to next level";
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -170,7 +180,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
             _gameState = ClickerGameState.Restore(preferences.Coins, preferences.TapPower);
             RefreshGameProperties();
             IsReady = true;
-            StatusMessage = "Settings loaded from your local Windows profile.";
+            StatusMessage = _settingsStore.RecoveredCorruptFilePath is { } backupPath
+                ? $"Settings data was invalid. The original file was preserved at: {backupPath}"
+                : "Settings loaded from your local Windows profile.";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -298,10 +310,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     private void RefreshGameProperties()
     {
         OnPropertyChanged(nameof(Coins));
+        OnPropertyChanged(nameof(CoinsLabel));
         OnPropertyChanged(nameof(TapPower));
+        OnPropertyChanged(nameof(TapPowerLabel));
         OnPropertyChanged(nameof(UpgradeCost));
+        OnPropertyChanged(nameof(UpgradeCostLabel));
         OnPropertyChanged(nameof(Level));
+        OnPropertyChanged(nameof(LevelLabel));
         OnPropertyChanged(nameof(GameProgress));
+        OnPropertyChanged(nameof(GameProgressLabel));
     }
 
     private void OnEngineClicked(long count) =>
