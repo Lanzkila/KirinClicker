@@ -8,10 +8,10 @@ import android.view.accessibility.AccessibilityManager
 
 /**
  * Reads the three independent conditions required by the Auto Clicker:
- * the Android accessibility switch, a live service heartbeat, and overlay access.
+ * Android Accessibility enablement, a live service heartbeat, and overlay access.
  *
- * Android/HiOS owns the protected Accessibility and overlay permissions. This
- * class only reads their state; it never attempts to grant or bypass them.
+ * Protected permissions remain under Android/HiOS control. This reader never
+ * attempts to grant or bypass them.
  */
 data class ClickerAccessibilityStatus(
     val isEnabled: Boolean,
@@ -28,51 +28,60 @@ object ClickerAccessibilityStatusReader {
     const val KEY_SERVICE_ERROR = "accessibility_service_error"
 
     fun read(context: Context): ClickerAccessibilityStatus {
-        val enabledServices = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ).orEmpty()
-
+        val appContext = context.applicationContext
         val expectedComponent = ComponentName(
-            context,
+            appContext,
             ClickAccessibilityService::class.java
         )
 
+        val enabledServices = runCatching {
+            Settings.Secure.getString(
+                appContext.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ).orEmpty()
+        }.getOrDefault("")
+
         val serviceListedAsEnabled = enabledServices
             .split(':')
-            .mapNotNull { ComponentName.unflattenFromString(it) }
+            .mapNotNull(ComponentName::unflattenFromString)
             .any { it == expectedComponent }
 
-        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         val serviceReportedByManager = runCatching {
-            manager.getEnabledAccessibilityServiceList(
-                AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-            ).any { serviceInfo ->
-                val service = serviceInfo.resolveInfo.serviceInfo
-                service.packageName == context.packageName &&
-                    service.name == ClickAccessibilityService::class.java.name
-            }
+            appContext.getSystemService(AccessibilityManager::class.java)
+                ?.getEnabledAccessibilityServiceList(
+                    AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+                )
+                ?.any { serviceInfo ->
+                    val service = serviceInfo.resolveInfo?.serviceInfo
+                    service != null &&
+                        service.packageName == appContext.packageName &&
+                        service.name == ClickAccessibilityService::class.java.name
+                } ?: false
         }.getOrDefault(false)
 
         val masterSwitchEnabled = runCatching {
             Settings.Secure.getInt(
-                context.contentResolver,
+                appContext.contentResolver,
                 Settings.Secure.ACCESSIBILITY_ENABLED,
                 0
             ) == 1
         }.getOrDefault(false)
 
-        val preferences = context.getSharedPreferences(
+        val preferences = appContext.getSharedPreferences(
             PREFERENCES_NAME,
             Context.MODE_PRIVATE
         )
-        val enabled = masterSwitchEnabled && (serviceListedAsEnabled || serviceReportedByManager)
+        val enabled = masterSwitchEnabled &&
+            (serviceListedAsEnabled || serviceReportedByManager)
         val connected = enabled && ClickAccessibilityService.hasLiveConnection()
+        val overlayGranted = runCatching {
+            Settings.canDrawOverlays(appContext)
+        }.getOrDefault(false)
 
         return ClickerAccessibilityStatus(
             isEnabled = enabled,
             isConnected = connected,
-            overlayGranted = Settings.canDrawOverlays(context),
+            overlayGranted = overlayGranted,
             lastServiceError = preferences.getString(KEY_SERVICE_ERROR, null)
         )
     }
