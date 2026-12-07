@@ -213,7 +213,7 @@ Status: [WIP]
 - [WIP] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog; action dinaik taraf dan ujian lint/unit ditambah.
 - [TODO] Pastikan tiada workflow pendua untuk tugas release yang sama.
 - [DONE] CI menjalankan lint, 19 JVM unit test dan tiga varian build; semuanya lulus dalam run #50.
-- [WIP] Baiki upload artifact yang gagal kerana nama artifact mengandungi backslash; ekspresi concurrency dan artifact dibetulkan dalam commit `6478b46f70a802f149a0ae9e5ddf3d9b1469af61`, menunggu keputusan run #52 (`47754726567`).
+- [DONE] Baiki upload artifact yang gagal kerana nama artifact mengandungi backslash; pembetulan diuji dan upload berjaya dalam CI run #52 (`47754726567`).
 - [WIP] Pastikan release gagal jika lint/unit test atau signing gagal; perlukan run workflow release sebenar.
 - [WIP] Pastikan nama APK jelas dan checksum disediakan dalam Stable/Pre-release workflow; perlu sahkan melalui run sebenar.
 - [WIP] Workflow mempunyai langkah GitHub Release bersyarat untuk Stable/Pre-release serta artifact; penerbitan sebenar belum diuji.
@@ -366,10 +366,10 @@ Kriteria selesai: progression boleh dijangka, data tidak hilang atau rosak, peng
 - UI: theme cerah/gelap, Settings page, bottom navigation Auto/Game/Settings dan Android Back.
 - CI: Android Lint + JVM unit test + Debug/Release/Pre-release build; versi action ditingkatkan kepada `checkout@v7`, `setup-java@v6`, `setup-gradle@v6` dan `upload-artifact@v7`.
 - Release: Stable workflow mempunyai pemeriksaan certificate APK, tetapi release notes Stable untuk versi semasa belum wujud dan keystore/secret produksi belum diuji.
-- CI run `47752521441` gagal sebelum kompilasi kerana Maven Central HTTP 429. Run `47752738623` dibatalkan oleh concurrency. Run `47753080622` gagal pada `:app:compileDebugKotlin`: satu kurungan penutup hilang selepas `removeFloatingPanel()`, menyebabkan companion members tidak berada dalam class scope. Punca itu dibetulkan dalam commit `462cd3250ebb4c88b4cb0bb2d59688626a048747`. Run #49 `47753599430` dibatalkan ketika Gradle setup akibat push baharu. Run #50 `47753639493` selesai: Android Lint lulus, 19/19 ujian JVM lulus dan Debug/Stable/Pre-release APK berjaya dibina. Langkah upload artifact gagal kerana backslash terselit dalam ekspresi `github.run_number`, menjadikan nama artifact tidak sah. Punca dibetulkan pada `.github/workflows/android-ci.yml` dalam commit `6478b46f70a802f149a0ae9e5ddf3d9b1469af61`; pengesahan upload kini berjalan dalam run #52 (`47754726567`).
+- CI run `47752521441` gagal sebelum kompilasi kerana Maven Central HTTP 429. Run `47752738623` dibatalkan oleh concurrency. Run `47753080622` gagal pada `:app:compileDebugKotlin`: satu kurungan penutup hilang selepas `removeFloatingPanel()`, menyebabkan companion members tidak berada dalam class scope. Punca itu dibetulkan dalam commit `462cd3250ebb4c88b4cb0bb2d59688626a048747`. Run #49 `47753599430` dibatalkan ketika Gradle setup akibat push baharu. Run #50 `47753639493` selesai: Android Lint lulus, 19/19 ujian JVM lulus dan Debug/Stable/Pre-release APK berjaya dibina. Langkah upload artifact gagal kerana backslash terselit dalam ekspresi `github.run_number`, menjadikan nama artifact tidak sah. Punca dibetulkan pada `.github/workflows/android-ci.yml` dalam commit `6478b46f70a802f149a0ae9e5ddf3d9b1469af61`; pengesahan upload berjaya dalam run #52 (`47754726567`); artifact `KirinClicker-CI-52` dimuat naik dengan saiz 36,400,631 bytes dan SHA-256 `01e0a22d76e6b952c2c11482d9637d2b94ea986c53891ff3a4f2b2c79be05342`.
 - Ujian pada TECNO Pova Neo/HiOS, permission Privacy/Accessibility, rotation, persistence selepas process death dan production signing masih belum disahkan.
 - Matriks ujian peranti tersedia di `docs/device-test-matrix.md`; semua kes bermula sebagai `NOT RUN`.
-- Jumlah 19 ujian JVM telah ditulis: 5 heartbeat, 4 tap position, 8 game state dan 2 version metadata; status kelulusan masih menunggu CI.
+- Jumlah 19 ujian JVM: 5 heartbeat, 4 tap position, 8 game state dan 2 version metadata; semua 19/19 lulus dalam CI run #52.
 
 ---
 
