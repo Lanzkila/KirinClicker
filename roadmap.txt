@@ -1,0 +1,273 @@
+# KirinClicker — Development Roadmap
+
+Tarikh kemas kini: 2026-12-07
+Repositori: https://github.com/Lanzkila/KirinClicker
+Branch asas: main
+Versi asas audit: 1.0.1
+
+## Status
+- [TODO] Belum dimulakan.
+- [WIP] Sedang dikerjakan.
+- [DONE] Siap dan telah disahkan melalui ujian berkaitan.
+
+Status [DONE] hanya digunakan selepas perubahan siap dan ujian berkaitan lulus. APK tidak dianggap sedia untuk release sebelum semua release gate Fasa 5 dan Fasa 6 lulus.
+
+## Audit asas — keadaan yang telah diperiksa
+- [DONE] Sahkan repositori, branch utama main dan versi asas 1.0.1.
+- [DONE] Sahkan teknologi projek: Kotlin, Jetpack Compose, Material 3 dan Gradle.
+- [DONE] Sahkan kewujudan Auto Clicker, Accessibility Service, floating panel dan Clicker Game.
+- [DONE] Semak fail workflow Android CI, Stable APK Release, Pre-release APK dan Auto Changelog.
+- [DONE] Kenal pasti dialog Settings masih memaparkan versi 1.0.0 sedangkan versi projek ialah 1.0.1.
+- [DONE] Kenal pasti Auto Clicker ketika ini melakukan tap di tengah skrin.
+- [DONE] Kenal pasti CI membina varian APK tetapi belum mengesahkan keseluruhan fungsi aplikasi.
+- [DONE] Sahkan roadmap.txt belum wujud sebelum fail ini dicipta.
+- [TODO] Sahkan status GitHub Actions melalui run sebenar.
+- [TODO] Sahkan nota stable dan signing produksi sebelum release.
+
+Nota: [DONE] dalam bahagian audit hanya bermaksud pemeriksaan/penemuan telah dibuat. Ia bukan bermaksud isu aplikasi sudah dibaiki.
+
+---
+
+# FASA 0 — Repository Foundation
+Status: [TODO]
+
+## Struktur dan kawalan pembangunan
+- [TODO] Audit keseluruhan struktur folder dan fail.
+- [TODO] Semak branch, commit, workflow dan konfigurasi GitHub.
+- [TODO] Sediakan branch pembangunan berasingan daripada main.
+- [TODO] Pastikan perubahan tidak menimpa atau membuang fungsi sedia ada.
+- [TODO] Tetapkan tanggungjawab package app, core dan feature.
+
+## Audit konfigurasi dan kod
+- [TODO] Audit fail Kotlin dan kenal pasti kod bertindih.
+- [TODO] Semak Gradle, dependency dan keserasian plugin.
+- [TODO] Semak AndroidManifest, Accessibility Service, overlay permission dan resource.
+- [TODO] Semak minSdk, targetSdk, compileSdk, applicationId dan versionCode.
+- [TODO] Kenal pasti kod mati, import tidak digunakan dan amaran compiler.
+- [TODO] Rekod isu dengan lokasi fail, kesan dan langkah reproduksi.
+
+## Dokumentasi
+- [TODO] Selaraskan README dengan keadaan projek sebenar.
+- [TODO] Tetapkan proses kemas kini roadmap pada setiap perubahan fasa.
+- [TODO] Catat keputusan seni bina dan isu teknikal penting.
+
+Kriteria selesai: struktur difahami, branch kerja tersedia dan tiada fungsi asal dibuang tanpa sebab serta pengganti yang disahkan.
+
+---
+
+# FASA 1 — Auto Clicker Engine
+Status: [TODO]
+
+## Accessibility Service
+- [TODO] Audit kitaran hidup Accessibility Service.
+- [TODO] Baiki pengesanan servis aktif, terputus dan disambung semula.
+- [TODO] Pastikan Start hanya berjalan apabila servis dan permission tersedia.
+- [TODO] Pastikan Stop membatalkan semua callback dan gesture tertunda.
+- [TODO] Elakkan tap berganda, gesture bertindih dan loop selepas servis dimatikan.
+- [TODO] Urus keadaan apabila Android menghentikan proses atau servis.
+
+## Tap engine dan konfigurasi
+- [TODO] Kekalkan interval 100–3000 ms dan sahkan had input.
+- [TODO] Tambah pemilihan koordinat/posisi tap.
+- [TODO] Nilai sokongan berbilang titik tap berdasarkan keperluan dan had Android.
+- [TODO] Ambil kira resolusi, inset dan orientasi skrin.
+- [TODO] Simpan konfigurasi pengguna.
+- [TODO] Paparkan status apabila gesture gagal dihantar.
+
+## Floating control panel
+- [TODO] Baiki paparan selepas overlay permission diberikan.
+- [TODO] Tambah fungsi drag dan simpan posisi panel.
+- [TODO] Sediakan kawalan Start, Stop dan Hide yang konsisten.
+- [TODO] Elakkan panel berganda dan window leak.
+- [TODO] Pastikan panel tidak menghalang kawalan aplikasi lain.
+- [TODO] Uji perubahan orientasi dan saiz paparan.
+
+## Ujian Auto Clicker
+- [TODO] Uji permission diberi, ditolak dan ditarik balik.
+- [TODO] Uji Start/Stop berulang kali dan servis reconnect.
+- [TODO] Uji interval minimum, maksimum dan perubahan interval.
+- [TODO] Uji drag, Hide dan pemulihan posisi panel.
+- [TODO] Uji pertukaran aplikasi dan keadaan skrin.
+- [TODO] Semak CPU, bateri, callback dan memory leak.
+
+Kriteria selesai: tiada tap selepas Stop, tiada panel/servis berganda dan ujian peranti sebenar lulus.
+
+---
+
+# FASA 2 — Clicker Game Engine
+Status: [TODO]
+
+## Logik permainan
+- [TODO] Asingkan pengiraan game daripada UI Compose.
+- [TODO] Audit coin, tap power, level dan progress.
+- [TODO] Sahkan harga upgrade dan pengurangan coin.
+- [TODO] Cegah nilai negatif, overflow dan data tidak sah.
+- [TODO] Tetapkan tingkah laku Reset dan pengesahan pengguna.
+- [TODO] Pastikan progress level dipaparkan dengan tepat.
+
+## Penyimpanan data
+- [TODO] Audit SharedPreferences sedia ada.
+- [TODO] Pastikan coin dan upgrade disimpan secara konsisten.
+- [TODO] Uji pemulihan selepas aplikasi ditutup atau proses dihentikan.
+- [TODO] Kendalikan data lama atau rosak.
+- [TODO] Tentukan keperluan migrasi sebelum menukar format penyimpanan.
+
+## Ujian Clicker Game
+- [TODO] Uji coin bertambah mengikut tap power.
+- [TODO] Uji upgrade berjaya dan gagal apabila coin tidak cukup.
+- [TODO] Uji level, progress bar dan reset.
+- [TODO] Uji penyimpanan serta pemulihan data.
+- [TODO] Uji nilai besar dan kes pinggir pengiraan.
+
+Kriteria selesai: pengiraan tepat, progress kekal selepas aplikasi ditutup dan tiada nilai permainan tidak sah.
+
+---
+
+# FASA 3 — UI/UX Redesign
+Status: [TODO]
+
+## Reka bentuk asas
+- [TODO] Reka semula halaman utama dengan hierarki maklumat jelas.
+- [TODO] Kemaskan top app bar dan bottom navigation.
+- [TODO] Selaraskan spacing, typography, warna, bentuk dan komponen.
+- [TODO] Jadikan komponen umum boleh diguna semula melalui core/ui.
+- [TODO] Kekalkan identiti KirinClicker tanpa hiasan yang mengganggu fungsi.
+
+## Auto Clicker UI
+- [TODO] Susun kawalan interval dan tap position.
+- [TODO] Paparkan status Accessibility dan overlay.
+- [TODO] Sediakan arahan permission yang jelas.
+- [TODO] Selaraskan UI dengan keadaan servis sebenar.
+- [TODO] Pastikan Start/Stop mudah dicapai.
+
+## Clicker Game UI
+- [TODO] Reka semula paparan coin, tap power, level dan progress.
+- [TODO] Perbaiki butang tap dan maklum balas interaksi.
+- [TODO] Reka paparan upgrade dan reset yang jelas.
+- [TODO] Gunakan animasi tanpa menjejaskan prestasi.
+
+## Settings, tema dan aksesibiliti
+- [TODO] Pindahkan Settings kepada halaman khusus.
+- [TODO] Paparkan versi daripada sumber versi tunggal.
+- [TODO] Tambah tema cerah dan gelap.
+- [TODO] Sediakan maklumat aplikasi dan pilihan berkaitan.
+- [TODO] Pastikan navigasi dan Android Back berfungsi.
+- [TODO] Uji telefon kecil/besar, tablet dan orientasi disokong.
+- [TODO] Semak kontras, saiz sentuhan, content description dan font scaling.
+
+Kriteria selesai: semua skrin konsisten, responsif dan tidak memotong kandungan atau merosakkan fungsi.
+
+---
+
+# FASA 4 — Quality Assurance
+Status: [TODO]
+
+## Ujian automatik
+- [TODO] Tambah unit test untuk logik Auto Clicker yang boleh diuji tanpa UI Android.
+- [TODO] Tambah unit test untuk pengiraan Clicker Game.
+- [TODO] Uji versionCode dan versionName.
+- [TODO] Uji penyimpanan dan pemulihan data.
+- [TODO] Tambah instrumented test untuk fungsi kritikal yang sesuai.
+
+## Pemeriksaan statik dan build
+- [TODO] Jalankan Android Lint.
+- [TODO] Semak amaran compiler Kotlin dan Gradle.
+- [TODO] Jalankan Debug build.
+- [TODO] Jalankan Stable/Release build.
+- [TODO] Jalankan Pre-release build.
+- [TODO] Semak manifest merger dan dependency.
+- [TODO] Semak applicationId, versionName, versionCode dan output APK.
+
+## Ujian peranti sebenar
+- [TODO] Uji pemasangan bersih dan kemas kini daripada versi sebelumnya.
+- [TODO] Uji Auto Clicker, Clicker Game dan persistensi data.
+- [TODO] Uji permission, background dan pemulihan selepas proses dihentikan.
+- [TODO] Semak crash melalui Logcat.
+- [TODO] Semak CPU, memori, bateri dan respons UI.
+- [TODO] Baiki dan uji semula setiap bug yang ditemui.
+
+Kriteria selesai: semua ujian wajib lulus dan tiada bug kritikal/tinggi terbuka. Isu yang hanya boleh diuji manual mesti mempunyai rekod ujian.
+
+---
+
+# FASA 5 — GitHub Actions, Versioning dan Release Preparation
+Status: [TODO]
+
+## Version dan release notes
+- [TODO] Kekalkan buildSrc/src/main/kotlin/Version.kt sebagai sumber versi tunggal.
+- [TODO] Selaraskan versi pada UI, README, changelog dan metadata APK.
+- [TODO] Sediakan release notes setiap versi Pre-release dan Stable.
+- [TODO] Pastikan tajuk release notes sepadan dengan versi.
+- [TODO] Elakkan versionCode bertindih.
+
+## GitHub Actions
+- [TODO] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog.
+- [TODO] Pastikan tiada workflow pendua untuk tugas release yang sama.
+- [TODO] Pastikan CI menjalankan ujian, lint dan build berkaitan.
+- [TODO] Pastikan release gagal jika ujian atau signing gagal.
+- [TODO] Pastikan nama APK jelas dan checksum disediakan.
+- [TODO] Pastikan APK release dimuat naik ke GitHub Releases, bukan artifact sahaja.
+- [TODO] Pastikan Pre-release ditandakan sebagai prerelease.
+- [TODO] Kekalkan penerbitan Stable sebagai tindakan disengajakan selepas pengesahan.
+
+## Signing dan konfigurasi release
+- [TODO] Semak secret signing yang diperlukan oleh workflow.
+- [TODO] Sahkan keystore produksi boleh dibaca dan tidak berada dalam repository.
+- [TODO] Sahkan APK Stable menggunakan keystore produksi.
+- [TODO] Sahkan signature APK sebelum penerbitan.
+- [TODO] Sahkan konfigurasi signing dan applicationId Pre-release.
+- [TODO] Semak permission token GitHub Actions dan concurrency.
+
+Kriteria selesai: workflow hijau, APK boleh dipasang dan signature disahkan, nota release serta metadata versi sepadan, Stable belum diterbitkan sebelum ujian Pre-release disahkan.
+
+---
+
+# FASA 6 — Final Cleanup dan Release Gate
+Status: [TODO]
+
+## Pembersihan kod
+- [TODO] Buang kod mati hanya selepas dipastikan tiada fungsi bergantung padanya.
+- [TODO] Buang import dan dependency yang tidak digunakan.
+- [TODO] Bersihkan log debug dan kod sementara.
+- [TODO] Baiki amaran compiler dan lint yang relevan.
+- [TODO] Semak duplicate code dan struktur package.
+- [TODO] Semak resource, asset dan konfigurasi yang tidak digunakan.
+
+## Pemeriksaan akhir
+- [TODO] Semak permission dan AndroidManifest.
+- [TODO] Semak minSdk, targetSdk dan compileSdk.
+- [TODO] Semak applicationId, versionName dan versionCode.
+- [TODO] Jalankan semula unit test dan instrumented test.
+- [TODO] Jalankan semula Android Lint.
+- [TODO] Jalankan semula Debug, Release dan Pre-release build.
+- [TODO] Uji APK akhir pada peranti sebenar.
+- [TODO] Semak hasil GitHub Actions.
+- [TODO] Pastikan README, CHANGELOG, release notes dan roadmap konsisten.
+
+## Release gate
+- [TODO] Sahkan tiada bug kritikal atau tinggi yang belum selesai.
+- [TODO] Sahkan semua ujian wajib lulus.
+- [TODO] Sahkan APK Stable menggunakan production signing.
+- [TODO] Sahkan checksum dan metadata APK.
+- [TODO] Terbitkan Stable GitHub Release hanya selepas semua syarat dipenuhi.
+- [TODO] Kemas kini status roadmap berdasarkan bukti ujian.
+- [TODO] Rekod tag, commit release dan ringkasan perubahan.
+
+Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan betul dan dokumentasi sepadan dengan release sebenar.
+
+---
+
+## Peraturan kemas kini roadmap
+1. Tukar [TODO] kepada [WIP] apabila kerja benar-benar bermula.
+2. Tukar [WIP] kepada [DONE] hanya selepas kerja siap dan ujian berkaitan lulus.
+3. Jika ujian gagal, kekalkan [WIP] dan rekod punca kegagalan.
+4. Jika skop berubah, kemas kini roadmap sebelum atau bersama perubahan kod.
+5. Jangan tanda satu fasa [DONE] jika kriteria selesai belum dipenuhi.
+6. Build berjaya sahaja tidak bermaksud release selesai; pemasangan, fungsi, signing dan ujian akhir wajib disahkan.
+
+## Release policy
+- Pembangunan dan ujian dibuat pada branch pembangunan.
+- main hanya menerima perubahan yang telah disemak.
+- Pre-release digunakan untuk pengesahan sebelum Stable.
+- Stable diterbitkan selepas release gate Fasa 5 dan Fasa 6 lulus.
+- Jangan dakwa bebas bug atau lulus 100% tanpa keputusan ujian yang boleh disahkan.
