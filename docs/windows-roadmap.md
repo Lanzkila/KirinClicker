@@ -28,34 +28,34 @@ Edisi Windows tidak diwajibkan meniru mekanisme Android. Windows mempunyai model
 Jangan menandakan fasa [DONE] hanya kerana kod berjaya compile. Ujian interaksi Windows, keselamatan input, penyimpanan data dan pemasangan mesti lulus mengikut fasa.
 
 ## Status keseluruhan
-Status: [TODO]
+Status: [WIP]
 
-Windows workspace dan dokumen perancangan telah diwujudkan. Aplikasi Windows sebenar belum dibina.
+Aplikasi Windows preview kini mempunyai source WPF untuk Auto Clicker, floating control panel, Clicker Game dan local JSON settings. Windows CI dan ujian pada mesin Windows masih perlu disahkan; aplikasi belum dianggap stabil atau release-ready.
 
 ---
 
 # FASA W0 — Scope, Requirements dan Feasibility
-Status: [TODO]
+Status: [WIP]
 
 ## Keperluan produk
-- [TODO] Tetapkan Windows minimum yang akan disokong berdasarkan sasaran PC/laptop dan sokongan sistem semasa.
+- [WIP] Sasaran preview pertama ditetapkan kepada Windows 11 x64; Windows 10 dan edisi lain belum diisytiharkan disokong.
 - [TODO] Bezakan fungsi yang perlu setara Android dengan fungsi yang khusus desktop.
-- [TODO] Tetapkan keperluan Auto Clicker: left/right/middle click, interval, click duration dan jumlah ulangan.
+- [WIP] Skop preview merangkumi left/right/middle click, interval 50–60,000 ms, current cursor dan fixed screen point; click duration serta jumlah ulangan belum disediakan.
 - [TODO] Tetapkan keperluan koordinat skrin, koordinat relatif window dan pemilihan window sasaran.
 - [TODO] Tentukan tingkah laku apabila window sasaran diminimumkan, tidak aktif, berpindah monitor atau ditutup.
 - [TODO] Tetapkan fungsi Clicker Game yang akan dibawa ke edisi desktop.
 - [TODO] Tentukan sama ada aplikasi perlu portable, installer atau kedua-duanya.
 
 ## Penilaian teknologi
-- [TODO] Bandingkan stack Windows native yang sesuai, termasuk pilihan UI, input API, accessibility, testing dan deployment.
-- [TODO] Pilih framework berdasarkan kestabilan, saiz aplikasi, penggunaan memori, accessibility dan kemudahan penyelenggaraan.
-- [TODO] Tetapkan versi SDK/toolchain dan dokumentasikan sebab pemilihan.
-- [TODO] Pastikan stack Windows tidak memerlukan perubahan pada Android Gradle project.
+- [DONE] Bandingkan pilihan framework desktop dan rekod keputusan awal dalam ADR-0001.
+- [DONE] Pilih C# + WPF untuk UI desktop dan .NET 10 LTS sebagai target framework awal.
+- [DONE] Rekod .NET 10 LTS, WPF dan Win32 input decision di `docs/windows/architecture-decisions/ADR-0001-wpf-dotnet10.md`.
+- [WIP] Windows source, tests dan CI dipisahkan di bawah `windows/` dan workflow Windows; pengasingan build perlu disahkan melalui CI.
 - [TODO] Tentukan strategi perkongsian model data atau format konfigurasi tanpa memaksa perkongsian kod platform yang tidak sesuai.
 
 ## Risiko dan sekatan sistem
-- [TODO] Dokumentasikan had input injection Windows, aplikasi elevated, secure desktop dan protected window.
-- [TODO] Tentukan cara aplikasi menerangkan kepada pengguna apabila Windows menolak input.
+- [WIP] Dokumentasikan `SendInput`, UIPI dan sekatan elevated/protected target dalam ADR-0001 serta development guide.
+- [WIP] UI memaparkan ralat apabila Windows menolak input; perlu disahkan pada mesin Windows sebenar.
 - [TODO] Jangan cuba memintas UAC, secure desktop, anti-cheat, perlindungan aplikasi atau kawalan keselamatan Windows.
 - [TODO] Tentukan polisi privasi: tiada screen recording, keylogging atau pengumpulan aktiviti pengguna secara senyap.
 
@@ -64,21 +64,21 @@ Kriteria selesai: skop, platform minimum, framework, reka bentuk input dan strat
 ---
 
 # FASA W1 — Windows Workspace Foundation
-Status: [TODO]
+Status: [WIP]
 
 ## Struktur projek
-- [TODO] Sediakan project solution dan source di bawah `windows/src/`.
-- [TODO] Sediakan test project di bawah `windows/tests/`.
-- [TODO] Sediakan installer/packaging workspace di bawah `windows/packaging/`.
-- [TODO] Pisahkan UI, application state, automation engine, storage dan platform interop.
+- [WIP] Sediakan Visual Studio solution dan WPF source di bawah `windows/src/`; build Windows belum disahkan.
+- [WIP] Sediakan xUnit test project di bawah `windows/tests/`; keputusan CI Windows masih menunggu.
+- [TODO] Sediakan installer/packaging workspace apabila format distribution dipilih.
+- [WIP] Pisahkan WPF UI, ViewModel, Automation, Game, Storage dan Win32 interop dalam project Windows.
 - [TODO] Tetapkan naming, namespace, folder, dependency rules dan coding conventions.
 - [TODO] Sediakan konfigurasi Debug dan Release yang konsisten.
 - [TODO] Pastikan Android build kekal bebas daripada dependency Windows.
 
 ## Developer workflow
-- [TODO] Sediakan arahan build, test, lint/analyzer dan run untuk Windows.
-- [TODO] Sediakan Windows CI workflow berasingan menggunakan runner Windows.
-- [TODO] Pastikan workflow Android sedia ada tidak berubah akibat trigger Windows.
+- [WIP] Tambah command restore/build/test/run/publish dalam README Windows dan development guide; perlu sahkan pada runner Windows.
+- [WIP] Tambah `.github/workflows/windows-ci.yml` dengan `windows-latest`, .NET 10, unit test dan publish preview; run pertama belum disahkan.
+- [WIP] Windows workflow menggunakan path filter Windows/docs sahaja; trigger isolation masih perlu disahkan melalui run.
 - [TODO] Rekod output executable dan artifact build tanpa memasukkan signing key ke repository.
 
 Kriteria selesai: Windows solution boleh dibuka, dibina dan diuji secara berasingan; Android CI kekal berfungsi.
@@ -86,22 +86,22 @@ Kriteria selesai: Windows solution boleh dibuka, dibina dan diuji secara berasin
 ---
 
 # FASA W2 — Desktop Auto Clicker Engine
-Status: [TODO]
+Status: [WIP]
 
 ## Input engine
-- [TODO] Reka input abstraction yang memisahkan logik clicker daripada Windows API.
-- [TODO] Implementasi mouse click menggunakan API Windows yang sesuai dan didokumenkan.
-- [TODO] Sokong pilihan left, right dan middle click jika disahkan stabil.
-- [TODO] Sediakan interval minimum/maksimum yang selamat serta validasi input.
-- [TODO] Sediakan bilangan ulangan atau mod berterusan dengan had dan kawalan Stop.
-- [TODO] Gunakan cancellation/state token supaya Stop serta-merta menghentikan penjadualan click seterusnya.
+- [WIP] Tambah `IClickInput` abstraction dan `ClickEngine`; unit test dan Windows build menunggu CI.
+- [WIP] Implementasi native `SendInput` untuk pasangan down/up bagi butang mouse; belum diuji pada Windows fizikal.
+- [WIP] Sediakan pilihan left, right dan middle click; runtime verification masih menunggu.
+- [WIP] Validasi interval 50–60,000 ms dilaksanakan dalam `ClickSettings`; boundary tests telah ditulis tetapi belum dijalankan.
+- [WIP] Sediakan mod berterusan dengan Stop; mod bilangan ulangan belum disediakan.
+- [WIP] `ClickEngine` menggunakan `CancellationToken`, resume signal dan satu runner; cancellation test menunggu CI.
 - [TODO] Pastikan tidak berlaku click bertindih, loop berganda atau callback selepas aplikasi ditutup.
-- [TODO] Kendalikan API error, window tidak tersedia dan input yang ditolak tanpa crash.
-- [TODO] Sediakan hotkey Start/Pause/Stop yang boleh diubah dan didaftarkan/dibatalkan dengan lifecycle yang betul.
+- [WIP] Native input exception ditangkap oleh engine dan disampaikan ke UI; target-window selection belum dibina.
+- [TODO] Tambah global hotkey Start/Pause/Stop selepas engine asas stabil.
 
 ## Koordinat dan sasaran
-- [TODO] Sokong koordinat desktop dan pemetaan koordinat relatif kepada window sasaran.
-- [TODO] Uji DPI scaling, resolusi berlainan, multi-monitor dan monitor dengan scaling berbeza.
+- [WIP] Sokong current cursor dan fixed screen coordinates menggunakan `GetCursorPos`/`SetCursorPos`; window-relative coordinate belum disediakan.
+- [TODO] Uji DPI scaling, resolusi berlainan, multi-monitor dan monitor dengan scaling berbeza pada Windows machines.
 - [TODO] Uji perubahan saiz/posisi window, minimized window dan perubahan display topology.
 - [TODO] Sediakan pemilihan sasaran window yang jelas dan tidak mengaktifkan sasaran secara senyap.
 - [TODO] Tentukan tingkah laku apabila window sasaran hilang atau tidak lagi boleh menerima input.
@@ -117,18 +117,18 @@ Kriteria selesai: engine stabil, Stop boleh dipercayai, tiada click berlebihan s
 ---
 
 # FASA W3 — Floating Control Panel dan Desktop UX
-Status: [TODO]
+Status: [WIP]
 
 ## Control panel
-- [TODO] Bina floating panel yang boleh drag, hide/show dan kekal di atas window biasa apabila dibenarkan Windows.
+- [WIP] Bina floating panel always-on-top yang boleh drag dan ditutup; Hide/show serta persistent position belum disediakan.
 - [TODO] Simpan kedudukan dan saiz panel secara lokal.
 - [TODO] Pulihkan panel dalam sempadan monitor yang sah selepas resolusi atau susunan monitor berubah.
 - [TODO] Pastikan panel tidak mencuri focus tanpa sebab.
-- [TODO] Sediakan akses kepada Start, Pause/Resume, Stop dan status engine.
+- [WIP] Floating panel menghubungkan Start, Pause, Resume, Stop dan status engine kepada view model yang sama.
 - [TODO] Elakkan duplicate panel, window leak dan event handler yang tertinggal.
 
 ## Pengalaman desktop
-- [TODO] Reka layout untuk mouse dan keyboard, bukan sekadar membesarkan UI Android.
+- [WIP] Bina UI desktop WPF untuk mouse/keyboard dan resolusi PC; keyboard-only/accessibility audit masih TODO.
 - [TODO] Sokong keyboard navigation, focus visual, high contrast dan text scaling yang munasabah.
 - [TODO] Pastikan layout berfungsi pada laptop kecil, desktop besar dan multi-monitor.
 - [TODO] Sediakan confirmation untuk tindakan yang boleh menghilangkan profil atau konfigurasi.
@@ -138,12 +138,12 @@ Kriteria selesai: panel kekal responsif, tidak mengganggu aplikasi sasaran dan p
 ---
 
 # FASA W4 — Settings, Profiles dan Local Storage
-Status: [TODO]
+Status: [WIP]
 
 ## Settings
-- [TODO] Simpan interval, click type, hotkey, koordinat dan tetapan panel.
+- [WIP] Simpan interval, click type, fixed-position setting dan koordinat dalam JSON lokal; hotkey dan posisi panel belum disimpan.
 - [TODO] Sediakan validation serta default yang selamat untuk data kosong atau rosak.
-- [TODO] Gunakan storan lokal Windows yang sesuai dan jangan simpan rahsia yang tidak diperlukan.
+- [WIP] Gunakan `%LOCALAPPDATA%\KirinClicker\windows-settings.json` tanpa credential; persistence tests menunggu CI.
 - [TODO] Sediakan versi schema dan strategi migrasi apabila format settings berubah.
 
 ## Profiles
@@ -158,13 +158,13 @@ Kriteria selesai: settings dan profil dipulihkan dengan betul, data rosak dikend
 ---
 
 # FASA W5 — Clicker Game Desktop
-Status: [TODO]
+Status: [WIP]
 
 ## Game logic
-- [TODO] Port konsep coin, tap power, upgrade, level dan progress ke model state yang diuji secara berasingan.
-- [TODO] Pastikan transaksi upgrade atomik dan nilai tidak negatif.
+- [WIP] Tambah immutable `ClickerGameState` untuk coins, tap power, upgrade cost, level/progress binding; model tests menunggu CI.
+- [WIP] Upgrade game menggunakan state replacement atomik serta restore sanitization; unit test menunggu CI.
 - [TODO] Cegah integer overflow dan data save yang tidak sah.
-- [TODO] Tetapkan reset confirmation dan penyimpanan progress lokal.
+- [WIP] Reset confirmation dan local JSON persistence sudah disambungkan dalam ViewModel; UI/runtime test belum dibuat.
 - [TODO] Tentukan sama ada format save perlu serasi dengan Android; jangan mendakwa cross-device sync jika tiada sistem sync.
 
 ## UI dan persistence
@@ -193,7 +193,7 @@ Kriteria selesai: UI konsisten, boleh digunakan dengan keyboard/accessibility to
 ---
 
 # FASA W7 — Automated QA, Security dan Performance
-Status: [TODO]
+Status: [WIP]
 
 ## Automated tests
 - [TODO] Unit test interval validation, scheduling, cancellation dan state transition.
@@ -216,7 +216,7 @@ Kriteria selesai: semua ujian wajib lulus dan isu Critical/High ditutup atau mem
 ---
 
 # FASA W8 — Packaging, Signing dan Release
-Status: [TODO]
+Status: [WIP]
 
 ## Packaging
 - [TODO] Pilih format distribution berdasarkan hasil Fasa W0: MSIX, installer tradisional atau portable.
@@ -235,6 +235,26 @@ Status: [TODO]
 - [TODO] Pastikan Windows release tidak memicu Android release secara tidak sengaja.
 
 Kriteria selesai: installer/executable boleh dipasang, dikemas kini dan dibuang pada mesin ujian; signature dan checksum disahkan mengikut saluran release.
+
+
+## Status implementation — 2026-12-07
+
+### Yang telah ditulis (belum dianggap lulus sehingga Windows CI/manual test mengesahkan)
+- Project WPF: `windows/src/KirinClicker.WindowsApp/`, target `net10.0-windows`.
+- Solution: `windows/KirinClicker.Windows.sln`.
+- Input engine: `ClickEngine`, `IClickInput`, `Win32MouseInput`, pilihan left/right/middle dan interval 50–60,000 ms.
+- Auto Clicker UI: current cursor atau fixed screen coordinate, capture cursor, Start/Pause/Resume/Stop dan click counter.
+- Floating panel: separate always-on-top window, drag dan kawalan engine yang sama.
+- Clicker Game: coin, tap power, upgrade, reset confirmation dan game state immutable.
+- Local storage: JSON dalam LocalAppData menggunakan temporary file dan atomic replace.
+- Tests: click settings, engine lifecycle, game state dan local settings persistence.
+- Workflow: `.github/workflows/windows-ci.yml` menjalankan tests dan publish Windows x64 artifact pada runner Windows.
+
+### Batas preview semasa
+- Belum ada global hotkey, target-window picker, click sequence/multi-target, profile management atau panel position persistence.
+- Belum ada installer/MSIX, code signing atau Windows stable release.
+- Belum diuji pada mesin Windows fizikal; Windows CI perlu memberi keputusan terlebih dahulu.
+- Windows 10 dan non-x64 support belum diisytiharkan.
 
 ---
 
