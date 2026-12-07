@@ -3,6 +3,8 @@ package com.kirin.clicker.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,6 +32,20 @@ import com.kirin.clicker.feature.clickergame.ClickerGameScreen
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
     private lateinit var accessStatusState: MutableState<ClickerAccessibilityStatus>
+    private val statusHandler = Handler(Looper.getMainLooper())
+    private var statusRefreshAttempts = 0
+
+    private val statusRefreshRunnable = object : Runnable {
+        override fun run() {
+            if (!::accessStatusState.isInitialized) return
+
+            refreshAccessibilityStatus()
+            if (statusRefreshAttempts < MAX_STATUS_REFRESH_ATTEMPTS) {
+                statusRefreshAttempts += 1
+                statusHandler.postDelayed(this, STATUS_REFRESH_INTERVAL_MS)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -143,11 +159,28 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::accessStatusState.isInitialized) {
-            refreshAccessibilityStatus()
+            statusHandler.removeCallbacks(statusRefreshRunnable)
+            statusRefreshAttempts = 0
+            statusHandler.post(statusRefreshRunnable)
         }
+    }
+
+    override fun onPause() {
+        statusHandler.removeCallbacks(statusRefreshRunnable)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        statusHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun refreshAccessibilityStatus() {
         accessStatusState.value = ClickerAccessibilityStatusReader.read(this)
+    }
+
+    private companion object {
+        const val STATUS_REFRESH_INTERVAL_MS = 1_000L
+        const val MAX_STATUS_REFRESH_ATTEMPTS = 5
     }
 }
