@@ -12,8 +12,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kirin.clicker.app.accessibility.ClickerAccessibilityStatus
 import com.kirin.clicker.core.ui.KirinPanel
-import kotlinx.coroutines.delay
 
 @Composable
 fun AutoClickerScreen(
@@ -39,13 +38,6 @@ fun AutoClickerScreen(
 
     LaunchedEffect(interval) {
         prefs.edit().putInt("interval", interval).apply()
-    }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            onRefreshAccessStatus()
-            delay(1_500L)
-        }
     }
 
     val statusTitle = when {
@@ -112,6 +104,9 @@ fun AutoClickerScreen(
             fontWeight = FontWeight.Bold
         )
         Text(statusDescription, color = Color.Gray, fontSize = 12.sp)
+        TextButton(onClick = onRefreshAccessStatus) {
+            Text("Refresh connection status")
+        }
 
         if (serviceErrorMessage != null) {
             Text(
