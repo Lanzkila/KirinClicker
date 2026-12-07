@@ -18,8 +18,8 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.kirin.clicker.feature.autoclicker.AutoClickerPreferenceKeys
-import com.kirin.clicker.feature.autoclicker.TapPosition
+import com.kirin.clicker.core.automation.AutoClickerPreferenceKeys
+import com.kirin.clicker.core.automation.TapPosition
 import kotlin.math.abs
 
 /** Android system integration for the optional floating auto-tap controller. */
