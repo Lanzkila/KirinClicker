@@ -32,4 +32,30 @@ public sealed class LocalSettingsStoreTests
                 Directory.Delete(folder, recursive: true);
         }
     }
+    [Fact]
+    public async Task Load_PreservesCorruptFileAndReturnsDefaults()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "KirinClickerTests", Guid.NewGuid().ToString("N"));
+        var path = Path.Combine(folder, "settings.json");
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(path, "{ this is not valid json");
+
+        try
+        {
+            var store = new LocalSettingsStore(path);
+            var actual = await store.LoadAsync();
+
+            Assert.Equal(0, actual.Coins);
+            Assert.Equal(1, actual.TapPower);
+            Assert.NotNull(store.RecoveredCorruptFilePath);
+            Assert.True(File.Exists(store.RecoveredCorruptFilePath));
+            Assert.False(File.Exists(path));
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, recursive: true);
+        }
+    }
+
 }
