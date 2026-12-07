@@ -4,7 +4,7 @@ KirinClicker Windows is the desktop edition for Windows PCs and laptops. It is a
 
 ## Current implementation
 
-**Status: Preview source — Windows CI validation pending.**
+**Status: Windows x64 preview — CI PASS; manual PC testing pending.**
 
 - WPF desktop interface built with C# and .NET 10.
 - Auto Clicker with left, right and middle mouse buttons.
@@ -16,7 +16,11 @@ KirinClicker Windows is the desktop edition for Windows PCs and laptops. It is a
 - Local JSON settings and game progress under `%LOCALAPPDATA%\KirinClicker\windows-settings.json`.
 - Unit tests for settings validation, click engine lifecycle, game state and local persistence.
 
-The Windows source has been added, but it is not yet confirmed to compile or pass runtime tests. Follow the Windows CI result before treating this preview as usable.
+The WPF app restores, passes 16/16 unit tests, publishes as a self-contained Windows x64 preview and uploads successfully in [Windows CI run #39](https://github.com/Lanzkila/KirinClicker/actions/runs/47759005143). This validates compilation, automated tests and publishing on the Windows runner. It does not replace interactive testing on a Windows PC: native mouse input, DPI, multi-monitor behavior, accessibility and long-running stability remain unverified.
+
+## Preview artifact
+
+The CI artifact is named `KirinClicker-Windows-39-win-x64` (about 60.6 MB) and is available from the [Actions run #39](https://github.com/Lanzkila/KirinClicker/actions/runs/47759005143). It is a self-contained x64 preview, not an installer or signed Stable release.
 
 ## Requirements and toolchain
 
