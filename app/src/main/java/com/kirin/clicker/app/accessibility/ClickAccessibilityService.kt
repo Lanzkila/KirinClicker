@@ -157,6 +157,9 @@ class ClickAccessibilityService : AccessibilityService() {
             return
         }
 
+        var activeManager: WindowManager? = null
+        var activePanel: LinearLayout? = null
+
         try {
             val manager = getSystemService(WINDOW_SERVICE) as WindowManager
             val container = LinearLayout(this).apply {
@@ -215,6 +218,8 @@ class ClickAccessibilityService : AccessibilityService() {
             }
 
             manager.addView(container, params)
+            activeManager = manager
+            activePanel = container
             windowManager = manager
             panel = container
             attachPanelDragHandle(title, container, params)
@@ -222,7 +227,12 @@ class ClickAccessibilityService : AccessibilityService() {
             container.post {
                 if (panel === container) {
                     clampPanelPosition(container, params)
-                    runCatching { manager.updateViewLayout(container, params) }
+                    runCatching {
+                        manager.updateViewLayout(container, params)
+                    }.onFailure {
+                        recordServiceError(ERROR_OVERLAY_RUNTIME_FAILURE)
+                        removeFloatingPanel()
+                    }
                 }
             }
 
@@ -230,11 +240,29 @@ class ClickAccessibilityService : AccessibilityService() {
                 .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
                 .apply()
         } catch (exception: SecurityException) {
+            cleanupFailedPanel(activeManager, activePanel)
             recordServiceError(ERROR_OVERLAY_SECURITY_EXCEPTION)
         } catch (exception: WindowManager.BadTokenException) {
+            cleanupFailedPanel(activeManager, activePanel)
             recordServiceError(ERROR_OVERLAY_WINDOW_REJECTED)
         } catch (exception: RuntimeException) {
+            cleanupFailedPanel(activeManager, activePanel)
             recordServiceError(ERROR_OVERLAY_RUNTIME_FAILURE)
+        }
+    }
+
+    private fun cleanupFailedPanel(
+        manager: WindowManager?,
+        failedPanel: LinearLayout?
+    ) {
+        if (failedPanel != null) {
+            runCatching { manager?.removeViewImmediate(failedPanel) }
+            if (panel === failedPanel) {
+                panel = null
+            }
+        }
+        if (windowManager === manager) {
+            windowManager = null
         }
     }
 
@@ -368,9 +396,10 @@ class ClickAccessibilityService : AccessibilityService() {
                 // The view was already detached by the system.
             } catch (_: WindowManager.BadTokenException) {
                 // The overlay window is no longer valid.
+            } finally {
+                windowManager = null
             }
         }
-    }
 
     companion object {
         @Volatile
