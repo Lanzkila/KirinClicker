@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 namespace KirinClicker.WindowsApp.Storage;
 public sealed class LocalSettingsStore
