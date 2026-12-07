@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -44,7 +45,7 @@ class ClickAccessibilityService : AccessibilityService() {
         override fun run() {
             if (!serviceConnected) return
 
-            lastHeartbeatAtMillis = System.currentTimeMillis()
+            lastHeartbeatAtMillis = SystemClock.elapsedRealtime()
             handler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
         }
     }
@@ -58,7 +59,13 @@ class ClickAccessibilityService : AccessibilityService() {
 
         serviceConnected = true
         connectedService = true
-        lastHeartbeatAtMillis = System.currentTimeMillis()
+        intervalMs = servicePreferences.getInt(AutoClickerPreferenceKeys.INTERVAL_MS, 500)
+            .toLong()
+            .coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
+        tapPosition = TapPosition.fromStorageKey(
+            servicePreferences.getString(AutoClickerPreferenceKeys.TAP_POSITION, null)
+        )
+        lastHeartbeatAtMillis = SystemClock.elapsedRealtime()
         servicePreferences.edit()
             .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
             .apply()
@@ -120,7 +127,7 @@ class ClickAccessibilityService : AccessibilityService() {
         val callback = object : GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription?) {
                 if (running && serviceConnected && generation == gestureGeneration) {
-                    handler.postDelayed(tapLoop, intervalMs)
+                    handler.postDelayed(tapLoop, (intervalMs - TAP_DURATION_MS).coerceAtLeast(0L))
                 }
             }
 
@@ -372,7 +379,7 @@ class ClickAccessibilityService : AccessibilityService() {
         @Volatile
         private var lastHeartbeatAtMillis = 0L
 
-        fun hasLiveConnection(nowMillis: Long = System.currentTimeMillis()): Boolean {
+        fun hasLiveConnection(nowMillis: Long = SystemClock.elapsedRealtime()): Boolean {
             return AccessibilityHeartbeatState.isAlive(
                 connected = connectedService,
                 lastHeartbeatAtMillis = lastHeartbeatAtMillis,
