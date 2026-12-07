@@ -1,6 +1,6 @@
 # KirinClicker
 
-**KirinClicker** is an Android application that brings together two simple experiences in one Material 3 interface: an **Auto Clicker** for automated screen tapping and a **Clicker Game** for casual tapping and progression.
+**KirinClicker** is a multi-platform project with an Android app and a separate Windows desktop edition. Both provide an **Auto Clicker** and a **Clicker Game**, while each platform keeps its own input engine, UI, storage, build and release workflow.
 
 > Configure your tapping interval, control the accessibility-based floating panel, or switch to the built-in clicker game.
 
@@ -24,7 +24,7 @@ A Windows edition for PC and laptop is planned in the same repository. Its sourc
 - [Windows development guide](docs/windows-development-guide.md)
 - [Windows roadmap](docs/windows-roadmap.md)
 
-**Status:** planning only. The Android app remains independent; Windows support will not be claimed until its own build, input tests and packaging checks pass.
+**Status:** a first Windows desktop source preview is implemented under `windows/`. Windows CI, automated tests and runtime/device verification are still required before calling it stable or release-ready. The Android app remains independent.
 
 ## Main features
 
