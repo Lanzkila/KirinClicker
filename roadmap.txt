@@ -37,15 +37,15 @@ Status: [WIP]
 - [DONE] Sediakan branch pembangunan berasingan daripada main (`dev/foundation-accessibility-fix`).
 - [WIP] Pastikan perubahan tidak menimpa atau membuang fungsi sedia ada; key SharedPreferences `score`/`power` dikekalkan dan model posisi dipindahkan tanpa membuang fungsinya.
 - [DONE] Tambah trigger Android CI untuk push pada branch `dev/**` selain `main`.
-- [TODO] Tetapkan tanggungjawab package app, core dan feature.
+- [DONE] Tetapkan tanggungjawab package app, core dan feature; model shared automation ditempatkan dalam `core/automation`.
 
 ## Audit konfigurasi dan kod
 - [WIP] Audit fail Kotlin dan kenal pasti kod bertindih; fail feature/app utama dan model shared telah disemak, lint masih menunggu keputusan CI.
 - [WIP] Semak Gradle, dependency dan keserasian plugin; JDK 17/Gradle 8.9 dikekalkan, JUnit ditambah, action workflow dinaik taraf.
 - [WIP] Semak AndroidManifest, Accessibility Service, overlay permission dan resource; konfigurasi asas betul, tetapi binding Privacy/Accessibility HiOS masih perlukan ujian TECNO Pova Neo.
-- [TODO] Semak minSdk, targetSdk, compileSdk, applicationId dan versionCode.
+- [DONE] Audit nilai minSdk 26, targetSdk/compileSdk 35, applicationId `com.kirin.clicker` dan sumber versionCode/versionName.
 - [WIP] Kenal pasti kod mati, import tidak digunakan dan amaran compiler; satu import UI tidak digunakan dibuang, audit penuh menunggu Android Lint.
-- [TODO] Rekod isu dengan lokasi fail, kesan dan langkah reproduksi.
+- [WIP] Rekod isu dengan lokasi fail, kesan dan langkah reproduksi dalam `docs/architecture.md` dan `docs/device-test-matrix.md`; bukti reproduksi OEM masih menunggu.
 
 ## Dokumentasi
 - [DONE] Selaraskan README dengan struktur Accessibility baharu dan panduan troubleshooting TECNO/HiOS.
@@ -115,18 +115,18 @@ Status: [WIP]
 - [WIP] Pastikan level/progress dikira daripada baki coin; ujian matematik telah ditambah.
 
 ## Penyimpanan data
-- [TODO] Audit SharedPreferences sedia ada.
+- [DONE] Audit SharedPreferences sedia ada; key coin/tap power `score` dan `power` dikekalkan.
 - [WIP] Pastikan coin dan upgrade disimpan melalui key lama `score` dan `power` untuk mengekalkan data pengguna.
 - [TODO] Uji pemulihan selepas aplikasi ditutup atau proses dihentikan.
 - [WIP] Kendalikan nilai lama/rosak dengan sanitation semasa load; pemulihan process/device masih belum diuji.
 - [TODO] Tentukan keperluan migrasi sebelum menukar format penyimpanan.
 
 ## Ujian Clicker Game
-- [TODO] Uji coin bertambah mengikut tap power.
-- [TODO] Uji upgrade berjaya dan gagal apabila coin tidak cukup.
-- [TODO] Uji level, progress bar dan reset.
+- [WIP] Tambah unit test coin bertambah mengikut tap power; belum disahkan lulus CI.
+- [WIP] Tambah unit test upgrade berjaya dan gagal apabila coin tidak cukup; belum disahkan lulus CI.
+- [WIP] Tambah unit test level/progress serta UI reset confirmation; belum disahkan lulus CI.
 - [TODO] Uji penyimpanan serta pemulihan data.
-- [TODO] Uji nilai besar dan kes pinggir pengiraan.
+- [WIP] Tambah unit test overflow, nilai maksimum dan data tersimpan tidak sah; belum disahkan lulus CI.
 
 Kriteria selesai: pengiraan tepat, progress kekal selepas aplikasi ditutup dan tiada nilai permainan tidak sah.
 
@@ -174,9 +174,9 @@ Status: [WIP]
 ## Ujian automatik
 - [WIP] Tambah unit test untuk posisi tap dan heartbeat; ujian belum disahkan lulus CI.
 - [WIP] Tambah unit test untuk tap, upgrade, sanitation, overflow, level dan progress; menunggu keputusan CI.
-- [TODO] Uji versionCode dan versionName.
+- [WIP] Tambah `AppVersionConfigurationTest` untuk `BuildConfig.VERSION_NAME` dan `VERSION_CODE`; keputusan CI masih menunggu.
 - [TODO] Uji penyimpanan dan pemulihan data.
-- [TODO] Tambah instrumented test untuk fungsi kritikal yang sesuai.
+- [WIP] Senarai kes instrumented/manual disediakan dalam `docs/device-test-matrix.md`; instrumented Android test masih belum ditulis.
 
 ## Pemeriksaan statik dan build
 - [WIP] Jalankan Android Lint melalui CI.
@@ -200,7 +200,7 @@ Kriteria selesai: semua ujian wajib lulus dan tiada bug kritikal/tinggi terbuka.
 ---
 
 # FASA 5 — GitHub Actions, Versioning dan Release Preparation
-Status: [TODO]
+Status: [WIP]
 
 ## Version dan release notes
 - [TODO] Kekalkan buildSrc/src/main/kotlin/Version.kt sebagai sumber versi tunggal.
@@ -210,13 +210,13 @@ Status: [TODO]
 - [TODO] Elakkan versionCode bertindih.
 
 ## GitHub Actions
-- [TODO] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog.
+- [WIP] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog; action dinaik taraf dan ujian lint/unit ditambah.
 - [TODO] Pastikan tiada workflow pendua untuk tugas release yang sama.
 - [WIP] Pastikan CI menjalankan lint, JVM unit test dan tiga varian build; keputusan terkini belum diterima.
 - [WIP] Pastikan release gagal jika lint/unit test atau signing gagal; perlukan run workflow release sebenar.
-- [TODO] Pastikan nama APK jelas dan checksum disediakan.
-- [TODO] Pastikan APK release dimuat naik ke GitHub Releases, bukan artifact sahaja.
-- [TODO] Pastikan Pre-release ditandakan sebagai prerelease.
+- [WIP] Pastikan nama APK jelas dan checksum disediakan dalam Stable/Pre-release workflow; perlu sahkan melalui run sebenar.
+- [WIP] Workflow mempunyai langkah GitHub Release bersyarat untuk Stable/Pre-release serta artifact; penerbitan sebenar belum diuji.
+- [WIP] Tetapkan `prerelease: true` dalam workflow Pre-release; belum diuji melalui release sebenar.
 - [TODO] Kekalkan penerbitan Stable sebagai tindakan disengajakan selepas pengesahan.
 
 ## Signing dan konfigurasi release
@@ -285,6 +285,7 @@ Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan
 - Release: Stable workflow mempunyai pemeriksaan certificate APK, tetapi release notes Stable untuk versi semasa belum wujud dan keystore/secret produksi belum diuji.
 - CI run `47752521441` gagal semasa mengambil dependency daripada Maven Central dengan HTTP 429 sebelum ujian Kotlin bermula. Run `47752738623` dibatalkan oleh concurrency apabila push seterusnya tiba. Run `47753080622` masih berjalan pada semakan terakhir. Tiada run tersebut boleh dianggap sebagai kelulusan penuh.
 - Ujian pada TECNO Pova Neo/HiOS, permission Privacy/Accessibility, rotation, persistence selepas process death dan production signing masih belum disahkan.
+- Matriks ujian peranti tersedia di `docs/device-test-matrix.md`; semua kes bermula sebagai `NOT RUN`.
 
 ---
 
