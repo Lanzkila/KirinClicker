@@ -17,6 +17,15 @@
 | Language | Kotlin |
 | License | See repository license, if provided |
 
+## Windows desktop edition
+
+A Windows edition for PC and laptop is planned in the same repository. Its source workspace is `windows/`; Windows-specific instructions and roadmap are maintained separately in:
+
+- [Windows development guide](docs/windows-development-guide.md)
+- [Windows roadmap](docs/windows-roadmap.md)
+
+**Status:** planning only. The Android app remains independent; Windows support will not be claimed until its own build, input tests and packaging checks pass.
+
 ## Main features
 
 - **Auto Clicker** — configure the tap interval from 100 ms to 3000 ms and choose one of nine adaptive tap positions.
