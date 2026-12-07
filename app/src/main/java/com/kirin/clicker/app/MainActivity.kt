@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kirin.clicker.BuildConfig
+import com.kirin.clicker.app.accessibility.ClickerAccessibilityStatus
 import com.kirin.clicker.app.accessibility.ClickerAccessibilityStatusReader
 import com.kirin.clicker.core.navigation.KirinBottomNavigation
 import com.kirin.clicker.core.ui.KirinHeroCard
@@ -28,7 +29,7 @@ import com.kirin.clicker.feature.clickergame.ClickerGameScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
-    private lateinit var accessStatusState: MutableState<com.kirin.clicker.app.accessibility.ClickerAccessibilityStatus>
+    private lateinit var accessStatusState: MutableState<ClickerAccessibilityStatus>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
