@@ -305,14 +305,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
 
     private void OnEngineClicked(long count) =>
-        _dispatcher.BeginInvoke(() => ClickCount = count);
+        _dispatcher.InvokeAsync(() => ClickCount = count);
 
     private void OnEngineFailed(string message) =>
-        _dispatcher.BeginInvoke(() => StatusMessage = $"Auto Clicker stopped: {message}");
+        _dispatcher.InvokeAsync(() => StatusMessage = $"Auto Clicker stopped: {message}");
 
     private void OnEngineStateChanged(ClickEngineState state)
     {
-        _dispatcher.BeginInvoke(() =>
+        _dispatcher.InvokeAsync(() =>
         {
             IsRunning = state != ClickEngineState.Stopped;
             IsPaused = state == ClickEngineState.Paused;
