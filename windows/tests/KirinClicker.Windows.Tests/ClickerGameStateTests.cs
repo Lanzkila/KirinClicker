@@ -1,3 +1,4 @@
+using Xunit;
 using KirinClicker.WindowsApp.Game;
 namespace KirinClicker.Windows.Tests;
 public sealed class ClickerGameStateTests
