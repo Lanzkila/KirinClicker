@@ -28,17 +28,18 @@ import com.kirin.clicker.feature.clickergame.ClickerGameScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
+    private lateinit var accessStatusState: MutableState<com.kirin.clicker.app.accessibility.ClickerAccessibilityStatus>
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("kirin_clicker", MODE_PRIVATE)
+        accessStatusState = mutableStateOf(ClickerAccessibilityStatusReader.read(this))
 
         setContent {
             KirinTheme {
                 var selectedPage by remember { mutableIntStateOf(0) }
                 var settingsOpen by remember { mutableStateOf(false) }
-                var accessStatus by remember {
-                    mutableStateOf(ClickerAccessibilityStatusReader.read(this@MainActivity))
-                }
+                val accessStatus by accessStatusState
 
                 Scaffold(
                     topBar = {
@@ -92,9 +93,7 @@ class MainActivity : ComponentActivity() {
                                 prefs = prefs,
                                 accessStatus = accessStatus,
                                 onRefreshAccessStatus = {
-                                    accessStatus = ClickerAccessibilityStatusReader.read(
-                                        this@MainActivity
-                                    )
+                                    refreshAccessibilityStatus()
                                 },
                                 onOpenAccessibility = {
                                     startActivity(
@@ -138,5 +137,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::accessStatusState.isInitialized) {
+            refreshAccessibilityStatus()
+        }
+    }
+
+    private fun refreshAccessibilityStatus() {
+        accessStatusState.value = ClickerAccessibilityStatusReader.read(this)
     }
 }
