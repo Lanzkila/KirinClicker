@@ -56,7 +56,7 @@ KirinClicker cannot grant or bypass Android's protected Accessibility/Privacy ap
 <details>
 <summary><strong>Project structure</strong></summary>
 
-The source code is separated by responsibility:
+The source code is separated by responsibility. Shared tap settings live in `core/automation` and are used by both the Android service and Auto Clicker screen:
 
 ```text
 app/src/main/java/com/kirin/clicker/
@@ -67,6 +67,8 @@ app/src/main/java/com/kirin/clicker/
 │       ├── ClickAccessibilityService.kt
 │       └── ClickerAccessibilityStatus.kt
 ├── core/
+│   ├── automation/
+│   │   └── AutoClickerSettings.kt
 │   ├── navigation/
 │   │   └── KirinBottomNavigation.kt
 │   └── ui/
@@ -74,8 +76,7 @@ app/src/main/java/com/kirin/clicker/
 │       └── KirinTheme.kt
 └── feature/
     ├── autoclicker/
-    │   ├── AutoClickerScreen.kt
-    │   └── TapPosition.kt
+    │   └── AutoClickerScreen.kt
     ├── clickergame/
     │   ├── ClickerGameScreen.kt
     │   └── ClickerGameState.kt
