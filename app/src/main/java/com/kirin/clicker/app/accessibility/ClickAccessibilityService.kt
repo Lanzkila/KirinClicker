@@ -400,6 +400,7 @@ class ClickAccessibilityService : AccessibilityService() {
                 windowManager = null
             }
         }
+    }
 
     companion object {
         @Volatile
