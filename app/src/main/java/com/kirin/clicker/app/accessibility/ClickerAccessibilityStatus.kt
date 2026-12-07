@@ -25,10 +25,7 @@ data class ClickerAccessibilityStatus(
 
 object ClickerAccessibilityStatusReader {
     const val PREFERENCES_NAME = "kirin_clicker"
-    const val KEY_SERVICE_CONNECTED = "accessibility_service_connected"
-    const val KEY_SERVICE_HEARTBEAT = "accessibility_service_heartbeat"
     const val KEY_SERVICE_ERROR = "accessibility_service_error"
-    const val HEARTBEAT_TIMEOUT_MS = 15_000L
 
     fun read(context: Context): ClickerAccessibilityStatus {
         val enabledServices = Settings.Secure.getString(
@@ -69,15 +66,8 @@ object ClickerAccessibilityStatusReader {
             PREFERENCES_NAME,
             Context.MODE_PRIVATE
         )
-        val heartbeat = preferences.getLong(KEY_SERVICE_HEARTBEAT, 0L)
-        val heartbeatAge = System.currentTimeMillis() - heartbeat
-        val heartbeatIsFresh = heartbeat > 0L &&
-            heartbeatAge >= 0L && heartbeatAge <= HEARTBEAT_TIMEOUT_MS
-
         val enabled = masterSwitchEnabled && (serviceListedAsEnabled || serviceReportedByManager)
-        val connected = enabled &&
-            preferences.getBoolean(KEY_SERVICE_CONNECTED, false) &&
-            heartbeatIsFresh
+        val connected = enabled && ClickAccessibilityService.hasLiveConnection()
 
         return ClickerAccessibilityStatus(
             isEnabled = enabled,
