@@ -1,6 +1,6 @@
 # Arahan Pembangunan — KirinClicker
 
-Arahan ini wajib dibaca sebelum mengubah kod, konfigurasi, dokumentasi, workflow atau fail release dalam repositori ini. Semak juga \`roadmap.txt\` dan README sebelum memulakan kerja.
+Arahan ini wajib dibaca sebelum mengubah kod, konfigurasi, dokumentasi, workflow atau fail release dalam repositori ini. Semak juga `roadmap.txt` dan README sebelum memulakan kerja.
 
 ## 1. Skop repositori
 
@@ -16,16 +16,16 @@ Jangan masukkan kod atau dependency projek lain yang tidak berkaitan. Plugin L4D
 
 ## 2. Rujukan wajib dan roadmap
 
-1. Baca \`roadmap.txt\` sebelum memulakan setiap tugasan.
+1. Baca `roadmap.txt` sebelum memulakan setiap tugasan.
 2. Periksa kod sebenar, struktur fail, konfigurasi, sejarah perubahan dan workflow berkaitan sebelum membuat andaian.
 3. Gunakan status roadmap dengan tepat:
-   - \`[TODO]\`: belum dimulakan atau menunggu giliran.
-   - \`[WIP]\`: sedang dibangunkan, diperiksa atau diuji.
-   - \`[DONE]\`: kerja selesai, dibersihkan dan ujian berkaitan lulus.
+   - `[TODO]`: belum dimulakan atau menunggu giliran.
+   - `[WIP]`: sedang dibangunkan, diperiksa atau diuji.
+   - `[DONE]`: kerja selesai, dibersihkan dan ujian berkaitan lulus.
 4. Kemas kini roadmap dalam branch yang sama apabila skop atau status berubah.
 5. Catat root cause, fail terlibat, kesan dan status bagi setiap bug atau kegagalan workflow.
 6. Jangan tandakan keseluruhan fasa [DONE] selagi kriteria selesai fasa belum dipenuhi.
-7. \`Version.kt\` ialah sumber tunggal versi aplikasi. Jangan hardcode nombor versi dalam UI, workflow atau dokumentasi jika nilai boleh dibaca daripada sumber versi itu.
+7. `Version.kt` ialah sumber tunggal versi aplikasi. Jangan hardcode nombor versi dalam UI, workflow atau dokumentasi jika nilai boleh dibaca daripada sumber versi itu.
 
 ## 3. Aliran kerja GitHub
 
@@ -33,7 +33,7 @@ Sebelum mengubah fail:
 1. Kenal pasti branch semasa, HEAD dan keadaan branch sasaran.
 2. Semak fail berkaitan pada branch yang betul; jangan bergantung pada salinan lama atau andaian.
 3. Cari implementasi sedia ada sebelum menambah fungsi kedua yang bertindih.
-4. Bekerja pada branch khusus seperti \`dev/<task>\`; jangan tulis terus ke \`main\` melainkan pengguna meminta dengan jelas.
+4. Bekerja pada branch khusus seperti `dev/<task>`; jangan tulis terus ke `main` melainkan pengguna meminta dengan jelas.
 5. Kekalkan perubahan pengguna dan fungsi asal. Jangan padam kod hanya untuk menyenyapkan bug; refactor atau gantikan dengan bukti bahawa fungsi setara kekal.
 6. Asingkan commit mengikut tujuan yang jelas dan gunakan mesej commit yang menerangkan perubahan.
 7. Jangan merge, publish release atau menukar Stable secara automatik tanpa kebenaran yang sesuai.
@@ -61,13 +61,13 @@ Jangan membuat refactor besar yang tidak diperlukan untuk tugasan semasa. Elakka
 Android mengawal Accessibility dan overlay melalui permission sistem. Aplikasi tidak boleh meluluskan, memintas, menyembunyikan atau mengaktifkan permission terlindung bagi pihak pengguna.
 
 Untuk setiap perubahan Accessibility:
-1. Bezakan tiga keadaan: servis disenaraikan/diaktifkan dalam Android Settings, servis benar-benar menerima \`onServiceConnected()\`, dan overlay permission diberikan.
+1. Bezakan tiga keadaan: servis disenaraikan/diaktifkan dalam Android Settings, servis benar-benar menerima `onServiceConnected()`, dan overlay permission diberikan.
 2. Jangan laporkan servis sebagai connected hanya kerana suis Accessibility kelihatan ON.
 3. Jangan gunakan nilai SharedPreferences lama sebagai bukti sambungan semasa. Status connected mesti mencerminkan instance servis yang masih hidup dan mesti menjadi tidak sah apabila servis terputus atau proses dimusnahkan.
 4. Pastikan heartbeat/status tidak menyebabkan penulisan disk berkala yang tidak perlu.
 5. Batalkan semua tap callback dan heartbeat apabila servis di-unbind, dihentikan atau dimusnahkan.
 6. Jangan mulakan gesture sebelum servis benar-benar connected dan permission yang diperlukan tersedia.
-7. Jika \`dispatchGesture()\` gagal atau gesture ditolak, hentikan loop dengan selamat dan rekod ralat yang boleh difahami.
+7. Jika `dispatchGesture()` gagal atau gesture ditolak, hentikan loop dengan selamat dan rekod ralat yang boleh difahami.
 8. Uji keadaan permission diberi, ditolak, ditarik balik, servis tidak bind, proses dimatikan dan servis disambung semula.
 9. Jangan membuka settings secara paksa atau menggunakan API tersembunyi untuk mengubah tetapan keselamatan.
 
@@ -97,17 +97,17 @@ Apabila pengguna memberikan gambar, screenshot atau video:
 Persekitaran CI projek yang diperiksa menggunakan JDK 17 dan Gradle 8.9. Semak workflow terkini sebelum menganggap versi ini masih berkuat kuasa.
 
 Persediaan dan build asas:
-\`\`\`bash
+```bash
 java -version
 chmod +x gradlew
 ./gradlew --version
 ./gradlew :app:assembleDebug :app:assembleRelease :app:assemblePrerelease --no-daemon
-\`\`\`
+```
 
 Pemeriksaan tambahan apabila task tersedia:
-\`\`\`bash
+```bash
 ./gradlew :app:lintDebug :app:testDebugUnitTest --no-daemon
-\`\`\`
+```
 
 Jika task atau arahan gagal:
 - Baca output penuh dan cari punca sebenar; jangan anggap ia masalah cache tanpa bukti.
@@ -124,7 +124,7 @@ Ujian minimum mengikut perubahan:
 
 ## 9. GitHub Actions, signing dan release
 
-- Semak semua \`.github/workflows/*.yml\` yang berkaitan sebelum mengubah workflow.
+- Semak semua `.github/workflows/*.yml` yang berkaitan sebelum mengubah workflow.
 - Kekalkan pemisahan CI, Pre-release, Stable Release dan changelog jika peranan tersebut masih berbeza.
 - Elakkan workflow pendua, trigger release tidak sengaja, race condition dan permission token berlebihan.
 - Jangan cetak secret, keystore, password, token atau kandungan credential dalam log atau commit.
