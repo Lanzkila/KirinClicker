@@ -4,7 +4,7 @@ Arahan ini wajib dibaca sebelum mengubah kod, konfigurasi, dokumentasi, workflow
 
 ## 1. Skop repositori
 
-KirinClicker mempunyai dua sasaran platform dalam satu repositori: aplikasi Android dan edisi desktop Windows untuk PC/laptop. Aplikasi Android sedia ada menggunakan Kotlin, Jetpack Compose, Material 3, Android Gradle Plugin dan Gradle. Edisi Windows dibangunkan secara berasingan di bawah `windows/`; framework dan toolchain Windows mesti dipilih serta direkodkan dalam Fasa W0 sebelum implementation.
+KirinClicker mempunyai dua sasaran platform dalam satu repositori: aplikasi Android dan edisi desktop Windows untuk PC/laptop. Aplikasi Android sedia ada menggunakan Kotlin, Jetpack Compose, Material 3, Android Gradle Plugin dan Gradle. Edisi Windows dibangunkan secara berasingan di bawah `windows/` menggunakan C# + WPF + .NET 10 mengikut ADR-0001; sebarang perubahan teknologi mesti direkodkan dalam `docs/windows/architecture-decisions/`.
 
 Utamakan:
 - Android app, APK, Kotlin, Compose, Android lifecycle dan penyimpanan data tempatan.
