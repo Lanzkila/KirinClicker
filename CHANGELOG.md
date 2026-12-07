@@ -11,6 +11,12 @@ All notable app changes are tracked here. The Auto Changelog workflow updates th
 - Added modern Material 3 interface.
 
 <!-- KIRINCLICKER-AUTO-CHANGELOG:START -->
+## 2026-12-07
+
+### Recent changes
+
+- docs(roadmap): add complete KirinClicker development plan (474ae68)
+
 ## 2026-11-10
 
 ### Recent changes
