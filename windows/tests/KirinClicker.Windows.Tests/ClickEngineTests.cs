@@ -1,3 +1,4 @@
+using Xunit;
 using KirinClicker.WindowsApp.Automation;
 namespace KirinClicker.Windows.Tests;
 public sealed class ClickEngineTests
