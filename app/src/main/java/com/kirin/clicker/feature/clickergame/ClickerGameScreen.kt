@@ -61,10 +61,10 @@ fun ClickerGameScreen(prefs: SharedPreferences) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "Tap power: +\${gameState.tapPower}",
+                "Tap power: +" + gameState.tapPower,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text("Level \${gameState.level}", fontWeight = FontWeight.SemiBold)
+            Text("Level " + gameState.level, fontWeight = FontWeight.SemiBold)
         }
         LinearProgressIndicator(
             progress = { gameState.levelProgress },
