@@ -2,7 +2,7 @@ name: KirinClicker Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'dev/**']
     paths:
       - 'app/**'
       - 'buildSrc/**'
