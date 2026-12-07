@@ -373,6 +373,15 @@ Kriteria selesai: progression boleh dijangka, data tidak hilang atau rosak, peng
 
 ---
 
+## Platform roadmap separation
+
+Roadmap ini menjejak aplikasi Android sahaja. Edisi desktop Windows untuk PC/laptop mempunyai roadmap dan arahan tersendiri di:
+
+- `docs/windows-roadmap.md`
+- `docs/windows-development-guide.md`
+
+Source Windows diletakkan di root `windows/`. Status, ujian atau release Windows tidak mengubah status fasa Android. Kedua-dua platform hanya boleh dikira siap berdasarkan ujian dan release gate masing-masing.
+
 ## Release policy
 - Pembangunan dan ujian dibuat pada branch pembangunan.
 - main hanya menerima perubahan yang telah disemak.
