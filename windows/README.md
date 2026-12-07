@@ -4,7 +4,7 @@ KirinClicker Windows is the desktop edition for Windows PCs and laptops. It is a
 
 ## Current implementation
 
-<badge>Preview source — Windows CI validation pending</badge>
+**Status: Preview source — Windows CI validation pending.**
 
 - WPF desktop interface built with C# and .NET 10.
 - Auto Clicker with left, right and middle mouse buttons.
