@@ -12,7 +12,7 @@ class AppVersionConfigurationTest {
 
     @Test
     fun debugBuildUsesTheExpectedStableVersionCode() {
-        assertEquals(10_000_400, BuildConfig.VERSION_CODE)
+        assertEquals(100_010_400, BuildConfig.VERSION_CODE)
         assertTrue(BuildConfig.VERSION_CODE > 0)
     }
 }
