@@ -9,11 +9,17 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.kirin.clicker.feature.autoclicker.AutoClickerPreferenceKeys
+import com.kirin.clicker.feature.autoclicker.TapPosition
+import kotlin.math.abs
 
 /** Android system integration for the optional floating auto-tap controller. */
 class ClickAccessibilityService : AccessibilityService() {
@@ -31,6 +37,8 @@ class ClickAccessibilityService : AccessibilityService() {
     private var serviceConnected = false
     private var panelHiddenByUser = false
     private var intervalMs = 500L
+    private var tapPosition = TapPosition.CENTER
+    private var gestureGeneration = 0
 
     private val heartbeat = object : Runnable {
         override fun run() {
@@ -41,32 +49,8 @@ class ClickAccessibilityService : AccessibilityService() {
         }
     }
 
-    private val tapLoop = object : Runnable {
-        override fun run() {
-            if (!running || !serviceConnected) return
-
-            val metrics = resources.displayMetrics
-            val path = Path().apply {
-                moveTo(metrics.widthPixels / 2f, metrics.heightPixels / 2f)
-            }
-            val gesture = GestureDescription.Builder()
-                .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
-                .build()
-
-            val accepted = dispatchGesture(gesture, null, handler)
-            if (!accepted) {
-                servicePreferences.edit()
-                    .putString(
-                        ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR,
-                        ERROR_GESTURE_REJECTED
-                    )
-                    .apply()
-                stopTapping()
-                return
-            }
-
-            handler.postDelayed(this, intervalMs)
-        }
+    private val tapLoop = Runnable {
+        dispatchTap()
     }
 
     override fun onServiceConnected() {
@@ -81,12 +65,13 @@ class ClickAccessibilityService : AccessibilityService() {
 
         handler.removeCallbacks(heartbeat)
         handler.post(heartbeat)
-
         showFloatingPanel()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.packageName?.toString() == packageName) {
+        if (event == null) return
+
+        if (event.packageName?.toString() == packageName) {
             panelHiddenByUser = false
         }
 
@@ -119,22 +104,54 @@ class ClickAccessibilityService : AccessibilityService() {
         stopTapping()
     }
 
+    private fun dispatchTap() {
+        if (!running || !serviceConnected) return
+
+        val metrics = resources.displayMetrics
+        val point = tapPosition.resolve(metrics.widthPixels, metrics.heightPixels)
+        val path = Path().apply {
+            moveTo(point.x, point.y)
+        }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
+            .build()
+        val generation = gestureGeneration
+
+        val callback = object : GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription?) {
+                if (running && serviceConnected && generation == gestureGeneration) {
+                    handler.postDelayed(tapLoop, intervalMs)
+                }
+            }
+
+            override fun onCancelled(gestureDescription: GestureDescription?) {
+                if (running && serviceConnected && generation == gestureGeneration) {
+                    recordServiceError(ERROR_GESTURE_CANCELLED)
+                    stopTapping()
+                }
+            }
+        }
+
+        val accepted = runCatching {
+            dispatchGesture(gesture, callback, handler)
+        }.getOrDefault(false)
+
+        if (!accepted && running && generation == gestureGeneration) {
+            recordServiceError(ERROR_GESTURE_REJECTED)
+            stopTapping()
+        }
+    }
+
     private fun showFloatingPanel() {
         if (panel != null) return
 
         if (!Settings.canDrawOverlays(this)) {
-            servicePreferences.edit()
-                .putString(
-                    ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR,
-                    ERROR_OVERLAY_PERMISSION_REQUIRED
-                )
-                .apply()
+            recordServiceError(ERROR_OVERLAY_PERMISSION_REQUIRED)
             return
         }
 
         try {
-            windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-
+            val manager = getSystemService(WINDOW_SERVICE) as WindowManager
             val container = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(14, 12, 14, 12)
@@ -146,8 +163,8 @@ class ClickAccessibilityService : AccessibilityService() {
                 setTextColor(0xFFFFFFFF.toInt())
                 setPadding(4, 2, 4, 8)
             }
-            val speed = TextView(this).apply {
-                text = "Tap: center of screen"
+            val targetLabel = TextView(this).apply {
+                text = "Tap target: " + tapPosition.label
                 textSize = 11f
                 setTextColor(0xFFD0BCFF.toInt())
                 setPadding(4, 0, 4, 8)
@@ -158,26 +175,7 @@ class ClickAccessibilityService : AccessibilityService() {
                     if (running) {
                         stopTapping()
                     } else {
-                        if (!serviceConnected || !Settings.canDrawOverlays(this@ClickAccessibilityService)) {
-                            return@setOnClickListener
-                        }
-
-                        val prefs = getSharedPreferences(
-                            ClickerAccessibilityStatusReader.PREFERENCES_NAME,
-                            MODE_PRIVATE
-                        )
-                        intervalMs = prefs.getInt("interval", 500)
-                            .toLong()
-                            .coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
-
-                        servicePreferences.edit()
-                            .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
-                            .apply()
-
-                        running = true
-                        text = "Stop"
-                        handler.removeCallbacks(tapLoop)
-                        handler.post(tapLoop)
+                        startTapping(targetLabel, this)
                     }
                 }
             }
@@ -190,7 +188,7 @@ class ClickAccessibilityService : AccessibilityService() {
             }
 
             container.addView(title)
-            container.addView(speed)
+            container.addView(targetLabel)
             container.addView(start)
             container.addView(close)
 
@@ -203,12 +201,24 @@ class ClickAccessibilityService : AccessibilityService() {
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.END
-                x = 18
-                y = 120
+                x = servicePreferences.getInt(AutoClickerPreferenceKeys.PANEL_X, 18)
+                    .coerceAtLeast(0)
+                y = servicePreferences.getInt(AutoClickerPreferenceKeys.PANEL_Y, 120)
+                    .coerceAtLeast(0)
             }
 
-            windowManager?.addView(container, params)
+            manager.addView(container, params)
+            windowManager = manager
             panel = container
+            attachPanelDragHandle(title, container, params)
+
+            container.post {
+                if (panel === container) {
+                    clampPanelPosition(container, params)
+                    runCatching { manager.updateViewLayout(container, params) }
+                }
+            }
+
             servicePreferences.edit()
                 .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
                 .apply()
@@ -221,15 +231,119 @@ class ClickAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun startTapping(targetLabel: TextView, startButton: Button) {
+        if (!serviceConnected) {
+            recordServiceError(ERROR_SERVICE_NOT_CONNECTED)
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            recordServiceError(ERROR_OVERLAY_PERMISSION_REQUIRED)
+            return
+        }
+
+        intervalMs = servicePreferences.getInt(AutoClickerPreferenceKeys.INTERVAL_MS, 500)
+            .toLong()
+            .coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
+        tapPosition = TapPosition.fromStorageKey(
+            servicePreferences.getString(AutoClickerPreferenceKeys.TAP_POSITION, null)
+        )
+
+        servicePreferences.edit()
+            .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
+            .apply()
+
+        gestureGeneration += 1
+        running = true
+        startButton.text = "Stop"
+        targetLabel.text = "Tap target: " + tapPosition.label + " · " + intervalMs + "ms"
+        handler.removeCallbacks(tapLoop)
+        handler.post(tapLoop)
+    }
+
+    private fun attachPanelDragHandle(
+        handle: View,
+        container: LinearLayout,
+        params: WindowManager.LayoutParams
+    ) {
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var startRawX = 0f
+        var startRawY = 0f
+        var startX = 0
+        var startY = 0
+        var dragging = false
+
+        handle.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startRawX = event.rawX
+                    startRawY = event.rawY
+                    startX = params.x
+                    startY = params.y
+                    dragging = false
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val deltaX = startRawX - event.rawX
+                    val deltaY = event.rawY - startRawY
+                    if (!dragging &&
+                        (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)
+                    ) {
+                        dragging = true
+                    }
+                    if (dragging) {
+                        params.x = startX + deltaX.toInt()
+                        params.y = startY + deltaY.toInt()
+                        clampPanelPosition(container, params)
+                        runCatching {
+                            windowManager?.updateViewLayout(container, params)
+                        }.onFailure {
+                            recordServiceError(ERROR_OVERLAY_RUNTIME_FAILURE)
+                        }
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    if (dragging) {
+                        servicePreferences.edit()
+                            .putInt(AutoClickerPreferenceKeys.PANEL_X, params.x)
+                            .putInt(AutoClickerPreferenceKeys.PANEL_Y, params.y)
+                            .apply()
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    dragging = false
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
+    private fun clampPanelPosition(
+        container: View,
+        params: WindowManager.LayoutParams
+    ) {
+        val metrics = resources.displayMetrics
+        val maxX = (metrics.widthPixels - container.width).coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - container.height).coerceAtLeast(0)
+        params.x = params.x.coerceIn(0, maxX)
+        params.y = params.y.coerceIn(0, maxY)
+    }
+
     private fun recordServiceError(error: String) {
         servicePreferences.edit()
             .putString(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR, error)
             .apply()
-        panel = null
     }
 
     private fun stopTapping() {
         running = false
+        gestureGeneration += 1
         handler.removeCallbacks(tapLoop)
         panel?.let { view ->
             (view.getChildAt(2) as? Button)?.text = "Start"
@@ -238,16 +352,17 @@ class ClickAccessibilityService : AccessibilityService() {
 
     private fun removeFloatingPanel() {
         stopTapping()
-        panel?.let { view ->
+        val currentPanel = panel
+        panel = null
+        if (currentPanel != null) {
             try {
-                windowManager?.removeView(view)
+                windowManager?.removeView(currentPanel)
             } catch (_: IllegalArgumentException) {
                 // The view was already detached by the system.
             } catch (_: WindowManager.BadTokenException) {
                 // The overlay window is no longer valid.
             }
         }
-        panel = null
     }
 
     companion object {
@@ -272,6 +387,8 @@ class ClickAccessibilityService : AccessibilityService() {
         const val MAX_INTERVAL_MS = 3_000L
 
         const val ERROR_GESTURE_REJECTED = "GESTURE_REJECTED"
+        const val ERROR_GESTURE_CANCELLED = "GESTURE_CANCELLED"
+        const val ERROR_SERVICE_NOT_CONNECTED = "SERVICE_NOT_CONNECTED"
         const val ERROR_OVERLAY_PERMISSION_REQUIRED = "OVERLAY_PERMISSION_REQUIRED"
         const val ERROR_OVERLAY_SECURITY_EXCEPTION = "OVERLAY_SECURITY_EXCEPTION"
         const val ERROR_OVERLAY_WINDOW_REJECTED = "OVERLAY_WINDOW_REJECTED"
