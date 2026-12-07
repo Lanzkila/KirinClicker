@@ -1,0 +1,209 @@
+<Window x:Class="KirinClicker.WindowsApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KirinClicker Windows"
+        Width="1120" Height="760" MinWidth="900" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackground}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Window.Resources>
+        <Style x:Key="CardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="22" />
+            <Setter Property="Margin" Value="0,0,16,16" />
+        </Style>
+        <Style x:Key="FieldLabelStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,22">
+            <StackPanel>
+                <TextBlock Text="KIRINCLICKER" FontSize="13" FontWeight="Bold"
+                           Foreground="{StaticResource AccentBrush}" CharacterSpacing="180" />
+                <TextBlock Text="Windows desktop" FontSize="30" FontWeight="Bold" Margin="0,4,0,0" />
+                <TextBlock Text="Auto Clicker and Clicker Game for PC and laptop"
+                           FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
+            </StackPanel>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Background="#193D46" CornerRadius="20" Padding="14,8">
+                <TextBlock Text="DESKTOP PREVIEW" Foreground="{StaticResource AccentBrush}"
+                           FontSize="10" FontWeight="Bold" />
+            </Border>
+        </Grid>
+
+        <TabControl Grid.Row="1" Grid.RowSpan="2" Background="Transparent" BorderThickness="0" Padding="0">
+            <TabItem Header="AUTO CLICKER">
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="0.8*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Click configuration" FontSize="20" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Choose how and where the mouse click is sent."
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,0,0,22" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,16">
+                                    <TextBlock Text="CLICK INTERVAL (MS)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding IntervalMs, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,16">
+                                    <TextBlock Text="MOUSE BUTTON" Style="{StaticResource FieldLabelStyle}" />
+                                    <ComboBox ItemsSource="{Binding MouseButtons}" SelectedItem="{Binding SelectedMouseButton}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <CheckBox Content="Use a fixed screen position" IsChecked="{Binding UseFixedPosition}"
+                                      Foreground="{StaticResource TextBrush}" Margin="0,4,0,16" />
+                            <Grid IsEnabled="{Binding UseFixedPosition}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,16">
+                                    <TextBlock Text="SCREEN X" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="12,0,12,16">
+                                    <TextBlock Text="SCREEN Y" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="Capture cursor"
+                                        Command="{Binding CapturePositionCommand}" VerticalAlignment="Bottom"
+                                        Margin="0,0,0,16" />
+                            </Grid>
+
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Content="Start" Command="{Binding StartCommand}" MinWidth="100" />
+                                <Button Content="Pause" Command="{Binding PauseCommand}" Background="#F4C36A" MinWidth="100" />
+                                <Button Content="Resume" Command="{Binding ResumeCommand}" Background="#85B7F4" MinWidth="100" />
+                                <Button Content="Stop" Command="{Binding StopCommand}" Background="#F08080" MinWidth="100" />
+                            </WrapPanel>
+                            <Button Content="Open floating control panel" Command="{Binding ShowFloatingPanelCommand}"
+                                    Background="#263D56" Foreground="{StaticResource TextBrush}"
+                                    HorizontalAlignment="Left" Margin="0,18,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="ENGINE STATUS" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="Bold" />
+                                <TextBlock Text="{Binding EngineStateText}" FontSize="26" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}" Margin="0,10,0,4" />
+                                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="TOTAL CLICKS" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="Bold" />
+                                <TextBlock Text="{Binding ClickCount, StringFormat={}{0:N0}}" FontSize="38" FontWeight="Bold" Margin="0,7,0,0" />
+                                <TextBlock Text="Count for the current run" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardStyle}" Margin="0">
+                            <StackPanel>
+                                <TextBlock Text="INPUT SAFETY" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="Bold" />
+                                <TextBlock Text="Windows controls where synthetic input is accepted. This app does not bypass UAC, secure desktop or protected applications."
+                                           TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="CLICKER GAME">
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="0.8*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Clicker Game" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="Tap to earn coins and upgrade your tap power."
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,6,0,28" />
+                            <TextBlock Text="{Binding Coins, StringFormat={}{0:N0}}" FontSize="54"
+                                       FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="COINS" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,0,0,24" />
+                            <Button Content="TAP  +" Command="{Binding TapGameCommand}" FontSize="18"
+                                    Padding="28,18" HorizontalAlignment="Left" MinWidth="180" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="PROGRESSION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding Level, StringFormat=LEVEL {0:N0}}" FontSize="27"
+                                           FontWeight="Bold" Margin="0,8,0,14" />
+                                <ProgressBar Value="{Binding GameProgress}" Maximum="100" Height="10" />
+                                <TextBlock Text="{Binding GameProgress, StringFormat={}{0}% to next level}"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardStyle}" Margin="0">
+                            <StackPanel>
+                                <TextBlock Text="TAP POWER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding TapPower, StringFormat=x{0}}" FontSize="32"
+                                           FontWeight="Bold" Margin="0,7,0,3" />
+                                <TextBlock Text="{Binding UpgradeCost, StringFormat=Upgrade cost: {0:N0} coins}"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,16" />
+                                <Button Content="Upgrade tap power" Command="{Binding UpgradeGameCommand}" />
+                                <Button Content="Reset game" Command="{Binding ResetGameCommand}"
+                                        Background="#3A2E3A" Foreground="#F5D2DC"
+                                        HorizontalAlignment="Left" Margin="0,16,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="SETTINGS">
+                <Border Style="{StaticResource CardStyle}" Margin="0,18,0,0">
+                    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                        <TextBlock Text="Settings and information" FontSize="22" FontWeight="Bold" />
+                        <TextBlock Text="KirinClicker Windows stores click settings and game progress locally in your Windows user profile."
+                                   TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,24" />
+                        <TextBlock Text="DATA LOCATION" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBlock Text="%LOCALAPPDATA%\KirinClicker\windows-settings.json"
+                                   Foreground="{StaticResource AccentBrush}" Margin="0,0,0,22" />
+                        <TextBlock Text="INPUT LIMITS" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBlock Text="Mouse input uses the Windows SendInput API. Input to elevated or protected targets may be blocked by Windows."
+                                   TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,22" />
+                        <TextBlock Text="PLATFORM" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBlock Text=".NET 10 LTS · WPF · Windows desktop" Foreground="{StaticResource TextBrush}" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="3" Margin="0,15,0,0">
+            <TextBlock Text="KirinClicker · Windows Preview" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+            <TextBlock Text="Settings and game progress are saved locally" DockPanel.Dock="Right"
+                       Foreground="{StaticResource MutedBrush}" FontSize="11" />
+        </DockPanel>
+    </Grid>
+</Window>
