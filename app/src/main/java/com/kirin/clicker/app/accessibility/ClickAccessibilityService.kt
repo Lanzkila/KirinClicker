@@ -36,14 +36,7 @@ class ClickAccessibilityService : AccessibilityService() {
         override fun run() {
             if (!serviceConnected) return
 
-            servicePreferences.edit()
-                .putBoolean(ClickerAccessibilityStatusReader.KEY_SERVICE_CONNECTED, true)
-                .putLong(
-                    ClickerAccessibilityStatusReader.KEY_SERVICE_HEARTBEAT,
-                    System.currentTimeMillis()
-                )
-                .apply()
-
+            lastHeartbeatAtMillis = System.currentTimeMillis()
             handler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
         }
     }
@@ -80,12 +73,9 @@ class ClickAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
 
         serviceConnected = true
+        connectedService = true
+        lastHeartbeatAtMillis = System.currentTimeMillis()
         servicePreferences.edit()
-            .putBoolean(ClickerAccessibilityStatusReader.KEY_SERVICE_CONNECTED, true)
-            .putLong(
-                ClickerAccessibilityStatusReader.KEY_SERVICE_HEARTBEAT,
-                System.currentTimeMillis()
-            )
             .remove(ClickerAccessibilityStatusReader.KEY_SERVICE_ERROR)
             .apply()
 
@@ -123,12 +113,10 @@ class ClickAccessibilityService : AccessibilityService() {
 
     private fun disconnectService() {
         serviceConnected = false
+        connectedService = false
+        lastHeartbeatAtMillis = 0L
         handler.removeCallbacks(heartbeat)
         stopTapping()
-
-        servicePreferences.edit()
-            .putBoolean(ClickerAccessibilityStatusReader.KEY_SERVICE_CONNECTED, false)
-            .apply()
     }
 
     private fun showFloatingPanel() {
@@ -263,6 +251,21 @@ class ClickAccessibilityService : AccessibilityService() {
     }
 
     private companion object {
+        @Volatile
+        private var connectedService = false
+
+        @Volatile
+        private var lastHeartbeatAtMillis = 0L
+
+        fun hasLiveConnection(nowMillis: Long = System.currentTimeMillis()): Boolean {
+            val age = nowMillis - lastHeartbeatAtMillis
+            return connectedService &&
+                lastHeartbeatAtMillis > 0L &&
+                age >= 0L &&
+                age <= CONNECTION_TIMEOUT_MS
+        }
+
+        const val CONNECTION_TIMEOUT_MS = 15_000L
         const val HEARTBEAT_INTERVAL_MS = 4_000L
         const val TAP_DURATION_MS = 45L
         const val MIN_INTERVAL_MS = 100L
