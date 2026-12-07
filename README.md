@@ -63,7 +63,8 @@ app/src/main/java/com/kirin/clicker/
 ├── app/
 │   ├── MainActivity.kt
 │   └── accessibility/
-│       └── ClickAccessibilityService.kt
+│       ├── ClickAccessibilityService.kt
+│       └── ClickerAccessibilityStatus.kt
 ├── core/
 │   ├── navigation/
 │   │   └── KirinBottomNavigation.kt
