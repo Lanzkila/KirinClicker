@@ -283,9 +283,10 @@ Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan
 - UI: theme cerah/gelap, Settings page, bottom navigation Auto/Game/Settings dan Android Back.
 - CI: Android Lint + JVM unit test + Debug/Release/Pre-release build; versi action ditingkatkan kepada `checkout@v7`, `setup-java@v6`, `setup-gradle@v6` dan `upload-artifact@v7`.
 - Release: Stable workflow mempunyai pemeriksaan certificate APK, tetapi release notes Stable untuk versi semasa belum wujud dan keystore/secret produksi belum diuji.
-- CI run `47752521441` gagal semasa mengambil dependency daripada Maven Central dengan HTTP 429 sebelum ujian Kotlin bermula. Run `47752738623` dibatalkan oleh concurrency apabila push seterusnya tiba. Run `47753080622` masih berjalan pada semakan terakhir. Tiada run tersebut boleh dianggap sebagai kelulusan penuh.
+- CI run `47752521441` gagal sebelum kompilasi kerana Maven Central HTTP 429. Run `47752738623` dibatalkan oleh concurrency. Run `47753080622` gagal pada `:app:compileDebugKotlin`: satu kurungan penutup hilang selepas `removeFloatingPanel()`, menyebabkan companion members tidak berada dalam class scope. Punca itu dibetulkan dalam commit `462cd3250ebb4c88b4cb0bb2d59688626a048747`. Run #49 `47753599430` dibatalkan ketika Gradle setup akibat push baharu. Run #50 `47753639493` sedang menjalankan lint/unit test selepas pembaikan; belum ada keputusan lulus.
 - Ujian pada TECNO Pova Neo/HiOS, permission Privacy/Accessibility, rotation, persistence selepas process death dan production signing masih belum disahkan.
 - Matriks ujian peranti tersedia di `docs/device-test-matrix.md`; semua kes bermula sebagai `NOT RUN`.
+- Jumlah 19 ujian JVM telah ditulis: 5 heartbeat, 4 tap position, 8 game state dan 2 version metadata; status kelulusan masih menunggu CI.
 
 ---
 
