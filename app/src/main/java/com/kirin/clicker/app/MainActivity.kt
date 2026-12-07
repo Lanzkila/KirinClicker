@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kirin.clicker.BuildConfig
+import com.kirin.clicker.app.accessibility.ClickerAccessibilityStatusReader
 import com.kirin.clicker.core.navigation.KirinBottomNavigation
 import com.kirin.clicker.core.ui.KirinHeroCard
 import com.kirin.clicker.core.ui.KirinTheme
@@ -29,54 +31,84 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("kirin_clicker", MODE_PRIVATE)
+
         setContent {
             KirinTheme {
                 var selectedPage by remember { mutableIntStateOf(0) }
                 var settingsOpen by remember { mutableStateOf(false) }
+                var accessStatus by remember {
+                    mutableStateOf(ClickerAccessibilityStatusReader.read(this@MainActivity))
+                }
+
                 Scaffold(
                     topBar = {
                         TopAppBar(
                             title = {
                                 Column {
                                     Text("Kirin Clicker", fontWeight = FontWeight.Bold)
-                                    Text("Tap smarter. Play faster.", fontSize = 12.sp, color = Color.Gray)
+                                    Text(
+                                        "Tap smarter. Play faster.",
+                                        fontSize = 12.sp,
+                                        color = Color.Gray
+                                    )
                                 }
                             },
                             actions = {
                                 IconButton(onClick = { settingsOpen = true }) {
-                                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                                    Icon(
+                                        Icons.Rounded.Settings,
+                                        contentDescription = "Settings"
+                                    )
                                 }
                             }
                         )
                     },
                     bottomBar = {
-                        KirinBottomNavigation(selectedIndex = selectedPage) { selectedPage = it }
+                        KirinBottomNavigation(selectedIndex = selectedPage) {
+                            selectedPage = it
+                        }
                     }
                 ) { padding ->
                     Column(
-                        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .verticalScroll(rememberScrollState())
                             .padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         KirinHeroCard(
                             eyebrow = if (selectedPage == 0) "AUTO CLICKER" else "CLICKER GAME",
                             title = if (selectedPage == 0) "Automate your taps" else "Grow your score",
-                            description = if (selectedPage == 0)
+                            description = if (selectedPage == 0) {
                                 "Choose a tap speed, then control it from the floating panel."
-                            else "Tap to earn coins, improve your power and level up."
+                            } else {
+                                "Tap to earn coins, improve your power and level up."
+                            }
                         )
+
                         if (selectedPage == 0) {
                             AutoClickerScreen(
                                 prefs = prefs,
+                                accessStatus = accessStatus,
+                                onRefreshAccessStatus = {
+                                    accessStatus = ClickerAccessibilityStatusReader.read(
+                                        this@MainActivity
+                                    )
+                                },
                                 onOpenAccessibility = {
-                                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                    startActivity(
+                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                    )
                                 },
                                 onOpenOverlayPermission = {
                                     if (!Settings.canDrawOverlays(this@MainActivity)) {
-                                        startActivity(Intent(
-                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                            Uri.parse("package:$packageName")
-                                        ))
+                                        startActivity(
+                                            Intent(
+                                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                Uri.parse("package:$packageName")
+                                            )
+                                        )
                                     }
                                 }
                             )
@@ -85,13 +117,22 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+
                 if (settingsOpen) {
                     AlertDialog(
                         onDismissRequest = { settingsOpen = false },
                         title = { Text("Kirin Clicker settings") },
-                        text = { Text("Version 1.0.0\nModern Material 3\nAuto Clicker + Clicker Game") },
+                        text = {
+                            Text(
+                                "Version ${BuildConfig.VERSION_NAME}\n" +
+                                    "Modern Material 3\n" +
+                                    "Auto Clicker + Clicker Game"
+                            )
+                        },
                         confirmButton = {
-                            TextButton(onClick = { settingsOpen = false }) { Text("Done") }
+                            TextButton(onClick = { settingsOpen = false }) {
+                                Text("Done")
+                            }
                         }
                     )
                 }
