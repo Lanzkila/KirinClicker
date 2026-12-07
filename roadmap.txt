@@ -50,6 +50,8 @@ Status: [WIP]
 ## Dokumentasi
 - [DONE] Selaraskan README dengan struktur Accessibility baharu dan panduan troubleshooting TECNO/HiOS.
 - [WIP] Tetapkan proses kemas kini roadmap pada setiap perubahan fasa.
+- [DONE] Tambah `AGENTS.md` sebagai arahan pembangunan, audit, keselamatan Accessibility, ujian dan release repositori.
+- [DONE] Tambah `.github/copilot-instructions.md` untuk arahan khusus GitHub Copilot yang merujuk kepada `AGENTS.md`.
 - [TODO] Catat keputusan seni bina dan isu teknikal penting.
 
 Kriteria selesai: struktur difahami, branch kerja tersedia dan tiada fungsi asal dibuang tanpa sebab serta pengganti yang disahkan.
