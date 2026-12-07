@@ -21,7 +21,7 @@ Status [DONE] hanya digunakan selepas perubahan siap dan ujian berkaitan lulus. 
 - [DONE] Kenal pasti Auto Clicker ketika ini melakukan tap di tengah skrin.
 - [DONE] Kenal pasti CI membina varian APK tetapi belum mengesahkan keseluruhan fungsi aplikasi.
 - [DONE] Sahkan roadmap.txt belum wujud sebelum fail ini dicipta.
-- [WIP] Sahkan status GitHub Actions melalui run sebenar; lint/unit test run terkini masih berjalan.
+- [DONE] Sahkan status GitHub Actions melalui run sebenar: lint dan 19 ujian JVM lulus, serta Debug/Stable/Pre-release APK berjaya dibina dalam run #50.
 - [TODO] Sahkan nota stable dan signing produksi sebelum release.
 
 Nota: [DONE] dalam bahagian audit hanya bermaksud pemeriksaan/penemuan telah dibuat. Ia bukan bermaksud isu aplikasi sudah dibaiki.
@@ -172,18 +172,18 @@ Kriteria selesai: semua skrin konsisten, responsif dan tidak memotong kandungan 
 Status: [WIP]
 
 ## Ujian automatik
-- [WIP] Tambah unit test untuk posisi tap dan heartbeat; ujian belum disahkan lulus CI.
-- [WIP] Tambah unit test untuk tap, upgrade, sanitation, overflow, level dan progress; menunggu keputusan CI.
-- [WIP] Tambah `AppVersionConfigurationTest` untuk `BuildConfig.VERSION_NAME` dan `VERSION_CODE`; keputusan CI masih menunggu.
+- [DONE] Tambah dan luluskan unit test untuk posisi tap dan heartbeat dalam CI run #50.
+- [DONE] Tambah dan luluskan unit test untuk tap, upgrade, sanitation, overflow, level dan progress dalam CI run #50.
+- [DONE] Tambah dan luluskan `AppVersionConfigurationTest` untuk `BuildConfig.VERSION_NAME` dan `VERSION_CODE` dalam CI run #50.
 - [TODO] Uji penyimpanan dan pemulihan data.
 - [WIP] Senarai kes instrumented/manual disediakan dalam `docs/device-test-matrix.md`; instrumented Android test masih belum ditulis.
 
 ## Pemeriksaan statik dan build
-- [WIP] Jalankan Android Lint melalui CI.
+- [DONE] Android Lint lulus dalam CI run #50.
 - [WIP] Semak amaran compiler Kotlin dan Gradle selepas CI memberi keputusan.
-- [WIP] Jalankan Debug build dalam pipeline CI.
-- [WIP] Jalankan Stable/Release build dalam pipeline CI.
-- [WIP] Jalankan Pre-release build dalam pipeline CI.
+- [DONE] Debug APK berjaya dibina dalam CI run #50.
+- [DONE] Stable/Release APK berjaya dibina dalam CI run #50; production signing masih belum disahkan.
+- [DONE] Pre-release APK berjaya dibina dalam CI run #50.
 - [TODO] Semak manifest merger dan dependency.
 - [TODO] Semak applicationId, versionName, versionCode dan output APK.
 
@@ -212,7 +212,7 @@ Status: [WIP]
 ## GitHub Actions
 - [WIP] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog; action dinaik taraf dan ujian lint/unit ditambah.
 - [TODO] Pastikan tiada workflow pendua untuk tugas release yang sama.
-- [WIP] Pastikan CI menjalankan lint, JVM unit test dan tiga varian build; keputusan terkini belum diterima.
+- [DONE] CI menjalankan lint, 19 JVM unit test dan tiga varian build; semuanya lulus dalam run #50. Upload artifact gagal berasingan dan sedang dibaiki.
 - [WIP] Pastikan release gagal jika lint/unit test atau signing gagal; perlukan run workflow release sebenar.
 - [WIP] Pastikan nama APK jelas dan checksum disediakan dalam Stable/Pre-release workflow; perlu sahkan melalui run sebenar.
 - [WIP] Workflow mempunyai langkah GitHub Release bersyarat untuk Stable/Pre-release serta artifact; penerbitan sebenar belum diuji.
@@ -266,6 +266,88 @@ Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan
 
 ---
 
+# FASA 7 — Post-release Stabilization dan Maintenance
+Status: [TODO]
+Kebergantungan: Fasa 0 hingga Fasa 6 selesai dan versi Stable pertama telah disahkan.
+
+## Pemantauan kestabilan
+- [TODO] Semak laporan crash dan ANR selepas release tanpa mengumpul atau mendedahkan data peribadi pengguna.
+- [TODO] Kategorikan isu mengikut tahap Critical, High, Medium dan Low.
+- [TODO] Reproduce isu pada versi Android dan peranti yang dilaporkan sebelum mengubah kod.
+- [TODO] Utamakan hotfix untuk crash, kehilangan progress, servis Accessibility gagal connect dan gesture tidak terkawal.
+- [TODO] Tambah regression test bagi setiap bug yang telah dibaiki.
+- [TODO] Catat versi terjejas, root cause, commit pembaikan dan versi yang mengandungi fix.
+
+## Keserasian peranti
+- [TODO] Lengkapkan semakan TECNO Pova Neo/HiOS untuk Privacy/Accessibility, overlay, background dan battery management.
+- [TODO] Bandingkan tingkah laku pada Android stock dengan OEM yang mempunyai pengurusan background tersendiri.
+- [TODO] Sahkan semula permission selepas update aplikasi, reboot dan process death.
+- [TODO] Kemas kini panduan README hanya berdasarkan menu dan tingkah laku yang benar-benar disahkan pada peranti.
+
+## Patch maintenance
+- [TODO] Sediakan patch release apabila ada pembaikan yang memberi kesan kepada pengguna.
+- [TODO] Pastikan patch mengekalkan data `score`, `power`, tetapan interval, posisi tap dan posisi panel.
+- [TODO] Jalankan regression suite dan tiga varian APK sebelum patch release.
+- [TODO] Kemas kini changelog, release notes, version metadata dan roadmap.
+
+Kriteria selesai: tiada bug Critical/High yang diketahui terbuka, pembaikan mempunyai regression test dan keserasian utama direkodkan.
+
+---
+
+# FASA 8 — Advanced Auto Clicker
+Status: [TODO]
+Kebergantungan: Auto Clicker Fasa 1 stabil dan ujian TECNO/HiOS asas lulus.
+
+## Multi-target dan sequence
+- [TODO] Reka model beberapa titik tap dengan susunan langkah yang deterministik.
+- [TODO] Benarkan interval antara langkah dan sela antara pusingan dikonfigurasi secara berasingan.
+- [TODO] Tetapkan had maksimum titik, langkah dan pengulangan bagi mengelakkan penggunaan memori atau CPU tidak terkawal.
+- [TODO] Sediakan preview koordinat sebelum gesture dimulakan.
+- [TODO] Pastikan sequence berhenti apabila gesture ditolak, Accessibility terputus atau pengguna menekan Stop.
+- [TODO] Cegah gesture bertindih dan callback lama melalui generation/state guard yang sama.
+
+## Profil dan penyimpanan
+- [TODO] Sediakan profil konfigurasi Auto Clicker untuk posisi, interval dan sequence.
+- [TODO] Simpan profil secara lokal tanpa akaun, backend atau sync rangkaian.
+- [TODO] Tambah versioning serta validasi untuk format profil dan sediakan fallback jika data rosak.
+- [TODO] Uji import/export profil hanya jika aliran fail Android yang selamat dan diperlukan telah ditentukan.
+
+## UI dan ujian
+- [TODO] Sediakan editor sequence yang boleh digunakan pada skrin telefon.
+- [TODO] Pastikan kawalan Start, Pause/Resume dan Stop mempunyai state yang jelas.
+- [TODO] Uji rotation, cut-out, inset, resolusi berbeza dan perubahan saiz paparan.
+- [TODO] Uji beban gesture panjang, penggunaan bateri, CPU, memori dan pemulihan selepas servis terputus.
+
+Kriteria selesai: sequence konsisten, tiada gesture selepas Stop, profil tidak menyebabkan kehilangan tetapan dan semua had penggunaan diuji.
+
+---
+
+# FASA 9 — Clicker Game Progression
+Status: [TODO]
+Kebergantungan: Clicker Game Fasa 2 stabil dan penyimpanan data asas telah diuji.
+
+## Ekonomi dan progression
+- [TODO] Dokumentasikan formula coin, tap power, harga upgrade, level dan progress sebelum menambah sistem baharu.
+- [TODO] Nilai keseimbangan kenaikan harga upgrade supaya progression tidak terlalu cepat atau terhenti.
+- [TODO] Tambah had nilai dan perlindungan overflow bagi progression jangka panjang.
+- [TODO] Tentukan sama ada sistem statistik permainan diperlukan sebelum menambah UI atau penyimpanan baharu.
+- [TODO] Jangan tambah reward, iklan, pembelian atau ciri rangkaian tanpa permintaan khusus pengguna.
+
+## Data dan kebolehpercayaan
+- [TODO] Uji simpan/pulih progress selepas force-stop, reboot, update dan ruang storan rendah.
+- [TODO] Rancang migrasi versi jika struktur save berubah; kekalkan pembacaan key lama `score` dan `power`.
+- [TODO] Pastikan transaksi upgrade atomik dan tidak menolak coin apabila pembelian gagal.
+- [TODO] Tambah ujian progression jangka panjang, nilai maksimum dan data save rosak.
+
+## UI permainan
+- [TODO] Perhalus maklum balas tap, upgrade dan perubahan level tanpa animasi berat.
+- [TODO] Pastikan progress dan keadaan butang sentiasa sepadan dengan state sebenar.
+- [TODO] Uji font scaling, skrin kecil/besar dan navigasi Back.
+
+Kriteria selesai: progression boleh dijangka, data tidak hilang atau rosak, pengiraan diuji dan UI mencerminkan game state sebenar.
+
+---
+
 ## Peraturan kemas kini roadmap
 1. Tukar [TODO] kepada [WIP] apabila kerja benar-benar bermula.
 2. Tukar [WIP] kepada [DONE] hanya selepas kerja siap dan ujian berkaitan lulus.
@@ -283,7 +365,7 @@ Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan
 - UI: theme cerah/gelap, Settings page, bottom navigation Auto/Game/Settings dan Android Back.
 - CI: Android Lint + JVM unit test + Debug/Release/Pre-release build; versi action ditingkatkan kepada `checkout@v7`, `setup-java@v6`, `setup-gradle@v6` dan `upload-artifact@v7`.
 - Release: Stable workflow mempunyai pemeriksaan certificate APK, tetapi release notes Stable untuk versi semasa belum wujud dan keystore/secret produksi belum diuji.
-- CI run `47752521441` gagal sebelum kompilasi kerana Maven Central HTTP 429. Run `47752738623` dibatalkan oleh concurrency. Run `47753080622` gagal pada `:app:compileDebugKotlin`: satu kurungan penutup hilang selepas `removeFloatingPanel()`, menyebabkan companion members tidak berada dalam class scope. Punca itu dibetulkan dalam commit `462cd3250ebb4c88b4cb0bb2d59688626a048747`. Run #49 `47753599430` dibatalkan ketika Gradle setup akibat push baharu. Run #50 `47753639493` sedang menjalankan lint/unit test selepas pembaikan; belum ada keputusan lulus.
+- CI run `47752521441` gagal sebelum kompilasi kerana Maven Central HTTP 429. Run `47752738623` dibatalkan oleh concurrency. Run `47753080622` gagal pada `:app:compileDebugKotlin`: satu kurungan penutup hilang selepas `removeFloatingPanel()`, menyebabkan companion members tidak berada dalam class scope. Punca itu dibetulkan dalam commit `462cd3250ebb4c88b4cb0bb2d59688626a048747`. Run #49 `47753599430` dibatalkan ketika Gradle setup akibat push baharu. Run #50 `47753639493` selesai: Android Lint lulus, 19/19 ujian JVM lulus dan Debug/Stable/Pre-release APK berjaya dibina. Langkah upload artifact gagal kerana backslash terselit dalam ekspresi `github.run_number`, menjadikan nama artifact tidak sah. Punca dibetulkan pada `.github/workflows/android-ci.yml` dalam commit `6478b46f70a802f149a0ae9e5ddf3d9b1469af61`; run baharu diperlukan untuk mengesahkan upload.
 - Ujian pada TECNO Pova Neo/HiOS, permission Privacy/Accessibility, rotation, persistence selepas process death dan production signing masih belum disahkan.
 - Matriks ujian peranti tersedia di `docs/device-test-matrix.md`; semua kes bermula sebagai `NOT RUN`.
 - Jumlah 19 ujian JVM telah ditulis: 5 heartbeat, 4 tap position, 8 game state dan 2 version metadata; status kelulusan masih menunggu CI.
