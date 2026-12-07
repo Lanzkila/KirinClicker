@@ -37,6 +37,10 @@
 
 **Important:** tapping does not begin automatically when the service connects. You must explicitly press **Start**. The current implementation performs taps at the centre of the screen.
 
+**TECNO / HiOS troubleshooting:** open Settings → Accessibility → Downloaded apps → Kirin Clicker Auto Tap, switch it on, and accept the Android/HiOS confirmation dialog. Return to KirinClicker and check the **Accessibility connection** status. If the service is enabled but does not connect, turn it off and on again and confirm the prompt. If HiOS repeatedly stops the service, check Phone Master → Auto-start management and the app's Battery / Power saving settings; allow background activity where those options are available. Menu names vary by HiOS version.
+
+KirinClicker cannot grant or bypass Android's protected Accessibility/Privacy approval. The user must approve that permission in system settings. The app now reports Accessibility enablement, live service connection, and overlay access as separate states.
+
 </details>
 
 <details>
