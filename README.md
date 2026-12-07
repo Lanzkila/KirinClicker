@@ -63,6 +63,7 @@ app/src/main/java/com/kirin/clicker/
 ├── app/
 │   ├── MainActivity.kt
 │   └── accessibility/
+│       ├── AccessibilityHeartbeatState.kt
 │       ├── ClickAccessibilityService.kt
 │       └── ClickerAccessibilityStatus.kt
 ├── core/
@@ -73,9 +74,13 @@ app/src/main/java/com/kirin/clicker/
 │       └── KirinTheme.kt
 └── feature/
     ├── autoclicker/
-    │   └── AutoClickerScreen.kt
-    └── clickergame/
-        └── ClickerGameScreen.kt
+    │   ├── AutoClickerScreen.kt
+    │   └── TapPosition.kt
+    ├── clickergame/
+    │   ├── ClickerGameScreen.kt
+    │   └── ClickerGameState.kt
+    └── settings/
+        └── SettingsScreen.kt
 ```
 
 - **app/** — Android entry points and platform-specific integrations, including the Activity and Accessibility Service.
@@ -118,7 +123,7 @@ You can start workflows manually from the **Actions** tab. Push-triggered publis
 - `.kirin-release-trigger` — stable release.
 - `.kirin-prerelease-trigger` — pre-release.
 
-The CI workflow runs Android Lint and JVM unit tests, then checks the Debug, Stable, and Pre-release build variants.
+The CI workflow runs Android Lint and JVM unit tests, then checks the Debug, Stable, and Pre-release build variants. Stable publishing verifies that the APK signer certificate matches the configured production keystore before a release can be published.
 
 </details>
 
