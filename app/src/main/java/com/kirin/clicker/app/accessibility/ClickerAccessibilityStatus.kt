@@ -41,7 +41,7 @@ object ClickerAccessibilityStatusReader {
 
         val serviceListedAsEnabled = enabledServices
             .split(':')
-            .mapNotNull(ComponentName::unflattenFromString)
+            .mapNotNull { ComponentName.unflattenFromString(it) }
             .any { it == expectedComponent }
 
         val masterSwitchEnabled = runCatching {
@@ -59,7 +59,7 @@ object ClickerAccessibilityStatusReader {
         val heartbeat = preferences.getLong(KEY_SERVICE_HEARTBEAT, 0L)
         val heartbeatAge = System.currentTimeMillis() - heartbeat
         val heartbeatIsFresh = heartbeat > 0L &&
-            heartbeatAge in 0..HEARTBEAT_TIMEOUT_MS
+            heartbeatAge >= 0L && heartbeatAge <= HEARTBEAT_TIMEOUT_MS
 
         val enabled = masterSwitchEnabled && serviceListedAsEnabled
         val connected = enabled &&
