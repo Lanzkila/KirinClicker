@@ -1,8 +1,10 @@
 package com.kirin.clicker.app.accessibility
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 
 /**
  * Reads the three independent conditions required by the Auto Clicker:
@@ -44,6 +46,17 @@ object ClickerAccessibilityStatusReader {
             .mapNotNull { ComponentName.unflattenFromString(it) }
             .any { it == expectedComponent }
 
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val serviceReportedByManager = runCatching {
+            manager.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+            ).any { serviceInfo ->
+                val service = serviceInfo.resolveInfo.serviceInfo
+                service.packageName == context.packageName &&
+                    service.name == ClickAccessibilityService::class.java.name
+            }
+        }.getOrDefault(false)
+
         val masterSwitchEnabled = runCatching {
             Settings.Secure.getInt(
                 context.contentResolver,
@@ -61,7 +74,7 @@ object ClickerAccessibilityStatusReader {
         val heartbeatIsFresh = heartbeat > 0L &&
             heartbeatAge >= 0L && heartbeatAge <= HEARTBEAT_TIMEOUT_MS
 
-        val enabled = masterSwitchEnabled && serviceListedAsEnabled
+        val enabled = masterSwitchEnabled && (serviceListedAsEnabled || serviceReportedByManager)
         val connected = enabled &&
             preferences.getBoolean(KEY_SERVICE_CONNECTED, false) &&
             heartbeatIsFresh
