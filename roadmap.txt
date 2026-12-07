@@ -36,6 +36,7 @@ Status: [WIP]
 - [WIP] Semak branch, commit, workflow, status run dan konfigurasi GitHub.
 - [DONE] Sediakan branch pembangunan berasingan daripada main (`dev/foundation-accessibility-fix`).
 - [TODO] Pastikan perubahan tidak menimpa atau membuang fungsi sedia ada.
+- [DONE] Tambah trigger Android CI untuk push pada branch `dev/**` selain `main`.
 - [TODO] Tetapkan tanggungjawab package app, core dan feature.
 
 ## Audit konfigurasi dan kod
@@ -47,8 +48,8 @@ Status: [WIP]
 - [TODO] Rekod isu dengan lokasi fail, kesan dan langkah reproduksi.
 
 ## Dokumentasi
-- [TODO] Selaraskan README dengan keadaan projek sebenar.
-- [TODO] Tetapkan proses kemas kini roadmap pada setiap perubahan fasa.
+- [DONE] Selaraskan README dengan struktur Accessibility baharu dan panduan troubleshooting TECNO/HiOS.
+- [WIP] Tetapkan proses kemas kini roadmap pada setiap perubahan fasa.
 - [TODO] Catat keputusan seni bina dan isu teknikal penting.
 
 Kriteria selesai: struktur difahami, branch kerja tersedia dan tiada fungsi asal dibuang tanpa sebab serta pengganti yang disahkan.
@@ -65,8 +66,11 @@ Status: [WIP]
 - [TODO] Pastikan Stop membatalkan semua callback dan gesture tertunda.
 - [TODO] Elakkan tap berganda, gesture bertindih dan loop selepas servis dimatikan.
 - [TODO] Urus keadaan apabila Android menghentikan proses atau servis.
-- [TODO] Tambah diagnosis untuk kes accessibility toggle aktif tetapi sistem/HiOS tidak bind servis.
-- [TODO] Paparkan panduan pemulihan permission Privacy/Accessibility dan tetapan latar belakang HiOS tanpa cuba memintas kawalan keselamatan Android.
+- [WIP] Tambah diagnosis untuk kes accessibility toggle aktif tetapi sistem/HiOS tidak bind servis.
+- [WIP] Bezakan status Accessibility enabled, service connected melalui heartbeat, dan overlay permission.
+- [WIP] Paparkan ralat overlay/gesture dan kawalan refresh status dalam UI.
+- [WIP] Paparkan panduan pemulihan permission Privacy/Accessibility dan tetapan latar belakang HiOS tanpa cuba memintas kawalan keselamatan Android.
+- [TODO] Sahkan dialog Privacy/Accessibility dan sambungan servis pada TECNO Pova Neo sebenar.
 
 ## Tap engine dan konfigurasi
 - [TODO] Kekalkan interval 100–3000 ms dan sahkan had input.
