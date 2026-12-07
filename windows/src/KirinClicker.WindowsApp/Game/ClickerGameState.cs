@@ -9,7 +9,7 @@ public sealed record ClickerGameState
     }
     public long Coins { get; }
     public int TapPower { get; }
-    public long UpgradeCost => TapPower > long.MaxValue / BaseUpgradeCost ? long.MaxValue : BaseUpgradeCost * TapPower;
+    public long UpgradeCost => BaseUpgradeCost * TapPower;
     public static ClickerGameState CreateNew() => new(0, 1);
     public static ClickerGameState Restore(long coins, int tapPower) => new(Math.Max(0, coins), Math.Max(1, tapPower));
 
