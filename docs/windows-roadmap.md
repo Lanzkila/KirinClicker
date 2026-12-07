@@ -30,7 +30,7 @@ Jangan menandakan fasa [DONE] hanya kerana kod berjaya compile. Ujian interaksi 
 ## Status keseluruhan
 Status: [WIP]
 
-Aplikasi Windows preview kini mempunyai source WPF untuk Auto Clicker, floating control panel, Clicker Game dan local JSON settings. Windows CI dan ujian pada mesin Windows masih perlu disahkan; aplikasi belum dianggap stabil atau release-ready.
+Aplikasi Windows preview kini mempunyai source WPF untuk Auto Clicker, floating control panel, Clicker Game dan local JSON settings. Windows CI PR run #39 telah lulus: 16/16 unit tests, publish `win-x64` self-contained dan upload artifact berjaya. Ujian interaksi manual pada PC Windows sebenar, installer/signing dan ciri lanjutan masih belum selesai; aplikasi belum dianggap stabil atau release-ready.
 
 ---
 
@@ -50,7 +50,7 @@ Status: [WIP]
 - [DONE] Bandingkan pilihan framework desktop dan rekod keputusan awal dalam ADR-0001.
 - [DONE] Pilih C# + WPF untuk UI desktop dan .NET 10 LTS sebagai target framework awal.
 - [DONE] Rekod .NET 10 LTS, WPF dan Win32 input decision di `docs/windows/architecture-decisions/ADR-0001-wpf-dotnet10.md`.
-- [WIP] Windows source, tests dan CI dipisahkan di bawah `windows/` dan workflow Windows; pengasingan build perlu disahkan melalui CI.
+- [DONE] Windows source, tests dan CI dipisahkan di bawah `windows/` dan workflow Windows; CI Windows dan Android berjalan secara berasingan dan kedua-duanya lulus pada PR yang sama.
 - [TODO] Tentukan strategi perkongsian model data atau format konfigurasi tanpa memaksa perkongsian kod platform yang tidak sesuai.
 
 ## Risiko dan sekatan sistem
@@ -67,8 +67,8 @@ Kriteria selesai: skop, platform minimum, framework, reka bentuk input dan strat
 Status: [WIP]
 
 ## Struktur projek
-- [WIP] Sediakan Visual Studio solution dan WPF source di bawah `windows/src/`; build Windows belum disahkan.
-- [WIP] Sediakan xUnit test project di bawah `windows/tests/`; keputusan CI Windows masih menunggu.
+- [DONE] Sediakan Visual Studio solution dan WPF source di bawah `windows/src/`; Windows CI berjaya compile dan publish projek WPF.
+- [DONE] Sediakan xUnit test project di bawah `windows/tests/`; Windows CI lulus 16/16 unit tests.
 - [TODO] Sediakan installer/packaging workspace apabila format distribution dipilih.
 - [WIP] Pisahkan WPF UI, ViewModel, Automation, Game, Storage dan Win32 interop dalam project Windows.
 - [TODO] Tetapkan naming, namespace, folder, dependency rules dan coding conventions.
@@ -76,9 +76,9 @@ Status: [WIP]
 - [TODO] Pastikan Android build kekal bebas daripada dependency Windows.
 
 ## Developer workflow
-- [WIP] Tambah command restore/build/test/run/publish dalam README Windows dan development guide; perlu sahkan pada runner Windows.
-- [WIP] Tambah `.github/workflows/windows-ci.yml` dengan `windows-latest`, .NET 10, unit test dan publish preview; run pertama belum disahkan.
-- [WIP] Windows workflow menggunakan path filter Windows/docs sahaja; trigger isolation masih perlu disahkan melalui run.
+- [DONE] Tambah command restore/build/test/run/publish dalam README Windows dan development guide; restore, test dan publish telah disahkan pada Windows runner.
+- [DONE] Tambah `.github/workflows/windows-ci.yml` dengan `windows-latest`, .NET 10, unit test dan publish preview; PR run #39 lulus.
+- [DONE] Windows workflow menggunakan path filter Windows/docs sahaja; Windows CI dan Android CI kedua-duanya lulus pada PR run masing-masing.
 - [TODO] Rekod output executable dan artifact build tanpa memasukkan signing key ke repository.
 
 Kriteria selesai: Windows solution boleh dibuka, dibina dan diuji secara berasingan; Android CI kekal berfungsi.
@@ -89,12 +89,12 @@ Kriteria selesai: Windows solution boleh dibuka, dibina dan diuji secara berasin
 Status: [WIP]
 
 ## Input engine
-- [WIP] Tambah `IClickInput` abstraction dan `ClickEngine`; unit test dan Windows build menunggu CI.
+- [DONE] Tambah `IClickInput` abstraction dan `ClickEngine`; Windows build dan unit test lifecycle lulus dalam CI.
 - [WIP] Implementasi native `SendInput` untuk pasangan down/up bagi butang mouse; belum diuji pada Windows fizikal.
 - [WIP] Sediakan pilihan left, right dan middle click; runtime verification masih menunggu.
-- [WIP] Validasi interval 50–60,000 ms dilaksanakan dalam `ClickSettings`; boundary tests telah ditulis tetapi belum dijalankan.
+- [DONE] Validasi interval 50–60,000 ms dilaksanakan dalam `ClickSettings`; boundary tests lulus dalam Windows CI.
 - [WIP] Sediakan mod berterusan dengan Stop; mod bilangan ulangan belum disediakan.
-- [WIP] `ClickEngine` menggunakan `CancellationToken`, resume signal dan satu runner; cancellation test menunggu CI.
+- [DONE] `ClickEngine` menggunakan `CancellationToken`, resume signal dan satu runner; ujian cancellation, Pause/Resume dan Stop lulus dalam Windows CI.
 - [TODO] Pastikan tidak berlaku click bertindih, loop berganda atau callback selepas aplikasi ditutup.
 - [WIP] Native input exception ditangkap oleh engine dan disampaikan ke UI; target-window selection belum dibina.
 - [TODO] Tambah global hotkey Start/Pause/Stop selepas engine asas stabil.
@@ -143,7 +143,7 @@ Status: [WIP]
 ## Settings
 - [WIP] Simpan interval, click type, fixed-position setting dan koordinat dalam JSON lokal; hotkey dan posisi panel belum disimpan.
 - [TODO] Sediakan validation serta default yang selamat untuk data kosong atau rosak.
-- [WIP] Gunakan `%LOCALAPPDATA%\KirinClicker\windows-settings.json` tanpa credential; persistence tests menunggu CI.
+- [DONE] Gunakan `%LOCALAPPDATA%\KirinClicker\windows-settings.json` tanpa credential; round-trip dan corrupted-file preservation tests lulus dalam Windows CI.
 - [TODO] Sediakan versi schema dan strategi migrasi apabila format settings berubah.
 
 ## Profiles
@@ -161,8 +161,8 @@ Kriteria selesai: settings dan profil dipulihkan dengan betul, data rosak dikend
 Status: [WIP]
 
 ## Game logic
-- [WIP] Tambah immutable `ClickerGameState` untuk coins, tap power, upgrade cost, level/progress binding; model tests menunggu CI.
-- [WIP] Upgrade game menggunakan state replacement atomik serta restore sanitization; unit test menunggu CI.
+- [DONE] Tambah immutable `ClickerGameState` untuk coins, tap power, upgrade cost, level/progress binding; model tests lulus dalam Windows CI.
+- [DONE] Upgrade game menggunakan state replacement atomik serta restore sanitization; unit tests lulus dalam Windows CI.
 - [TODO] Cegah integer overflow dan data save yang tidak sah.
 - [WIP] Reset confirmation dan local JSON persistence sudah disambungkan dalam ViewModel; UI/runtime test belum dibuat.
 - [TODO] Tentukan sama ada format save perlu serasi dengan Android; jangan mendakwa cross-device sync jika tiada sistem sync.
@@ -196,12 +196,12 @@ Kriteria selesai: UI konsisten, boleh digunakan dengan keyboard/accessibility to
 Status: [WIP]
 
 ## Automated tests
-- [WIP] Tambah unit test interval validation, Start/Stop, Pause/Resume dan cancellation; keputusan Windows CI masih belum disahkan.
+- [DONE] Tambah unit test interval validation, Start/Stop, Pause/Resume dan cancellation; Windows CI run #39 lulus.
 - [TODO] Unit test coordinate transform, DPI scaling dan multi-monitor mapping.
-- [WIP] Tambah round-trip storage test dan corrupted-file preservation test; schema migration/profile test belum dibuat.
-- [WIP] Tambah tests coin tap, upgrade atomicity, reset-state foundation, sanitation dan overflow; keputusan CI masih menunggu.
+- [DONE] Tambah round-trip storage test dan corrupted-file preservation test; kedua-duanya lulus. Schema migration dan profile tests belum dibuat.
+- [DONE] Tambah tests coin tap, upgrade atomicity, sanitation dan overflow; semua game model tests lulus dalam Windows CI. UI/runtime reset tests belum dibuat.
 - [TODO] Integration test hotkey registration/unregistration dan input engine melalui test abstraction.
-- [WIP] Sediakan test project dan regression test awal; tambah test bagi setiap isu yang ditemui selepas run pertama.
+- [DONE] Sediakan test project dan regression test awal; Windows CI run #39 melaporkan 16/16 test lulus. Test coverage lanjutan masih diperlukan.
 
 ## Manual verification
 - [TODO] Uji Windows minimum yang dipilih pada mesin fizikal.
@@ -227,8 +227,8 @@ Status: [WIP]
 - [TODO] Jangan masukkan certificate/private key ke repository atau log CI.
 
 ## Release workflow
-- [WIP] Tambah `.github/workflows/windows-ci.yml` yang berasingan; runner Windows perlu mengesahkan restore/build/test/publish.
-- [WIP] Windows CI menjalankan unit tests serta publish Release x64 self-contained preview; analyzer dan release packaging masih TODO.
+- [DONE] Tambah `.github/workflows/windows-ci.yml` yang berasingan; restore, unit test, publish dan artifact upload disahkan pada runner Windows.
+- [WIP] Windows CI menjalankan unit tests (16/16) serta publish Release x64 self-contained preview dan upload artifact; analyzer dan release packaging masih TODO.
 - [TODO] Hasilkan checksum dan manifest versi.
 - [TODO] Sediakan Windows pre-release untuk ujian sebelum Stable.
 - [TODO] Sediakan release notes Windows di bawah docs atau release-notes yang ditetapkan.
@@ -237,9 +237,9 @@ Status: [WIP]
 Kriteria selesai: installer/executable boleh dipasang, dikemas kini dan dibuang pada mesin ujian; signature dan checksum disahkan mengikut saluran release.
 
 
-## Status implementation — 2026-12-07
+## Status implementation — 2026-12-07 (dikemas kini selepas CI run #39)
 
-### Yang telah ditulis (belum dianggap lulus sehingga Windows CI/manual test mengesahkan)
+### Windows preview — CI disahkan, manual test masih belum dijalankan
 - Project WPF: `windows/src/KirinClicker.WindowsApp/`, target `net10.0-windows`.
 - Solution: `windows/KirinClicker.Windows.sln`.
 - Input engine: `ClickEngine`, `IClickInput`, `Win32MouseInput`, pilihan left/right/middle dan interval 50–60,000 ms.
@@ -247,13 +247,13 @@ Kriteria selesai: installer/executable boleh dipasang, dikemas kini dan dibuang 
 - Floating panel: separate always-on-top window, drag dan kawalan engine yang sama.
 - Clicker Game: coin, tap power, upgrade, reset confirmation dan game state immutable.
 - Local storage: JSON dalam LocalAppData menggunakan temporary file dan atomic replace.
-- Tests: click settings, engine lifecycle, game state dan local settings persistence.
-- Workflow: `.github/workflows/windows-ci.yml` menjalankan tests dan publish Windows x64 artifact pada runner Windows.
+- Tests: click settings, engine lifecycle, game state dan local settings persistence; 16/16 test lulus dalam Windows CI run #39.
+- Workflow: `.github/workflows/windows-ci.yml` menjalankan tests dan publish Windows x64 artifact pada runner Windows; PR run #39 lulus dan artifact `KirinClicker-Windows-39-win-x64` dimuat naik (60,557,822 bytes).
 
 ### Batas preview semasa
 - Belum ada global hotkey, target-window picker, click sequence/multi-target, profile management atau panel position persistence.
 - Belum ada installer/MSIX, code signing atau Windows stable release.
-- Belum diuji pada mesin Windows fizikal; Windows CI perlu memberi keputusan terlebih dahulu.
+- Belum diuji secara interaktif pada mesin Windows fizikal; CI mengesahkan compile/test/publish sahaja, bukan input mouse sebenar, DPI, multi-monitor atau tingkah laku UI.
 - Windows 10 dan non-x64 support belum diisytiharkan.
 
 ---
