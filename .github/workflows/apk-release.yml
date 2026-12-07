@@ -121,7 +121,7 @@ jobs:
           sha256sum "$FINAL_APK" > artifacts/stable/SHA256SUMS.txt
 
       - name: Upload stable APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KirinClicker-${{ steps.release.outputs.version }}-stable
           path: artifacts/stable/*
