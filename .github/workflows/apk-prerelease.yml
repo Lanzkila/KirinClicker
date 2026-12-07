@@ -74,6 +74,11 @@ jobs:
           echo "pre_version=$PRE_VERSION" >> "$GITHUB_OUTPUT"
           echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
 
+      - name: Run Android Lint and unit tests
+        run: |
+          chmod +x gradlew
+          gradle :app:lintDebug :app:testDebugUnitTest --no-daemon
+
       - name: Build Pre-release APK
         run: |
           chmod +x gradlew
