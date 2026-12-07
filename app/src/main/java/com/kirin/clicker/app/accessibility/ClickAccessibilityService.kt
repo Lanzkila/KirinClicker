@@ -373,11 +373,12 @@ class ClickAccessibilityService : AccessibilityService() {
         private var lastHeartbeatAtMillis = 0L
 
         fun hasLiveConnection(nowMillis: Long = System.currentTimeMillis()): Boolean {
-            val age = nowMillis - lastHeartbeatAtMillis
-            return connectedService &&
-                lastHeartbeatAtMillis > 0L &&
-                age >= 0L &&
-                age <= CONNECTION_TIMEOUT_MS
+            return AccessibilityHeartbeatState.isAlive(
+                connected = connectedService,
+                lastHeartbeatAtMillis = lastHeartbeatAtMillis,
+                nowMillis = nowMillis,
+                timeoutMillis = CONNECTION_TIMEOUT_MS
+            )
         }
 
         const val CONNECTION_TIMEOUT_MS = 15_000L
