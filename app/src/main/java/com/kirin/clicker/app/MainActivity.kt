@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -73,6 +74,10 @@ class MainActivity : ComponentActivity() {
             KirinTheme(darkTheme = darkTheme) {
                 var selectedPage by remember { mutableIntStateOf(0) }
                 val accessStatus by accessStatusState
+
+                BackHandler(enabled = selectedPage != AUTO_CLICKER_PAGE) {
+                    selectedPage = AUTO_CLICKER_PAGE
+                }
 
                 Scaffold(
                     topBar = {
