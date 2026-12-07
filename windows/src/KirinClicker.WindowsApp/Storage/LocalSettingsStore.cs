@@ -6,6 +6,8 @@ public sealed class LocalSettingsStore
     private readonly string _filePath;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
+    public string? RecoveredCorruptFilePath { get; private set; }
+
     public LocalSettingsStore(string? filePath = null)
     {
         _filePath = filePath ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KirinClicker", "windows-settings.json");
@@ -14,9 +16,18 @@ public sealed class LocalSettingsStore
     public async Task<AppPreferences> LoadAsync(CancellationToken cancellationToken = default)
     {
         if (!File.Exists(_filePath)) return new AppPreferences();
-        await using var stream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-        var preferences = await JsonSerializer.DeserializeAsync<AppPreferences>(stream, JsonOptions, cancellationToken).ConfigureAwait(false);
-        return preferences ?? new AppPreferences();
+        try
+        {
+            await using var stream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+            var preferences = await JsonSerializer.DeserializeAsync<AppPreferences>(stream, JsonOptions, cancellationToken).ConfigureAwait(false);
+            return preferences ?? new AppPreferences();
+        }
+        catch (JsonException)
+        {
+            RecoveredCorruptFilePath = _filePath + ".corrupt-" + Guid.NewGuid().ToString("N");
+            File.Move(_filePath, RecoveredCorruptFilePath, overwrite: false);
+            return new AppPreferences();
+        }
     }
 
     public async Task SaveAsync(AppPreferences preferences, CancellationToken cancellationToken = default)
