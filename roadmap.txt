@@ -21,7 +21,7 @@ Status [DONE] hanya digunakan selepas perubahan siap dan ujian berkaitan lulus. 
 - [DONE] Kenal pasti Auto Clicker ketika ini melakukan tap di tengah skrin.
 - [DONE] Kenal pasti CI membina varian APK tetapi belum mengesahkan keseluruhan fungsi aplikasi.
 - [DONE] Sahkan roadmap.txt belum wujud sebelum fail ini dicipta.
-- [TODO] Sahkan status GitHub Actions melalui run sebenar.
+- [WIP] Sahkan status GitHub Actions melalui run sebenar; lint/unit test run terkini masih berjalan.
 - [TODO] Sahkan nota stable dan signing produksi sebelum release.
 
 Nota: [DONE] dalam bahagian audit hanya bermaksud pemeriksaan/penemuan telah dibuat. Ia bukan bermaksud isu aplikasi sudah dibaiki.
@@ -35,24 +35,24 @@ Status: [WIP]
 - [WIP] Audit keseluruhan struktur folder dan fail.
 - [WIP] Semak branch, commit, workflow, status run dan konfigurasi GitHub.
 - [DONE] Sediakan branch pembangunan berasingan daripada main (`dev/foundation-accessibility-fix`).
-- [TODO] Pastikan perubahan tidak menimpa atau membuang fungsi sedia ada.
+- [WIP] Pastikan perubahan tidak menimpa atau membuang fungsi sedia ada; key SharedPreferences `score`/`power` dikekalkan dan model posisi dipindahkan tanpa membuang fungsinya.
 - [DONE] Tambah trigger Android CI untuk push pada branch `dev/**` selain `main`.
 - [TODO] Tetapkan tanggungjawab package app, core dan feature.
 
 ## Audit konfigurasi dan kod
-- [TODO] Audit fail Kotlin dan kenal pasti kod bertindih.
-- [TODO] Semak Gradle, dependency dan keserasian plugin.
-- [WIP] Semak AndroidManifest, Accessibility Service, overlay permission dan resource; diagnosis isu sambungan pada HiOS/Tecno turut dimasukkan.
+- [WIP] Audit fail Kotlin dan kenal pasti kod bertindih; fail feature/app utama dan model shared telah disemak, lint masih menunggu keputusan CI.
+- [WIP] Semak Gradle, dependency dan keserasian plugin; JDK 17/Gradle 8.9 dikekalkan, JUnit ditambah, action workflow dinaik taraf.
+- [WIP] Semak AndroidManifest, Accessibility Service, overlay permission dan resource; konfigurasi asas betul, tetapi binding Privacy/Accessibility HiOS masih perlukan ujian TECNO Pova Neo.
 - [TODO] Semak minSdk, targetSdk, compileSdk, applicationId dan versionCode.
-- [TODO] Kenal pasti kod mati, import tidak digunakan dan amaran compiler.
+- [WIP] Kenal pasti kod mati, import tidak digunakan dan amaran compiler; satu import UI tidak digunakan dibuang, audit penuh menunggu Android Lint.
 - [TODO] Rekod isu dengan lokasi fail, kesan dan langkah reproduksi.
 
 ## Dokumentasi
 - [DONE] Selaraskan README dengan struktur Accessibility baharu dan panduan troubleshooting TECNO/HiOS.
-- [WIP] Tetapkan proses kemas kini roadmap pada setiap perubahan fasa.
+- [WIP] Kemas kini roadmap sepanjang setiap perubahan fasa; status kerja semasa direkodkan di bawah dan akan dikemas kini semula selepas CI.
 - [DONE] Tambah `AGENTS.md` sebagai arahan pembangunan, audit, keselamatan Accessibility, ujian dan release repositori.
 - [DONE] Tambah `.github/copilot-instructions.md` untuk arahan khusus GitHub Copilot yang merujuk kepada `AGENTS.md`.
-- [TODO] Catat keputusan seni bina dan isu teknikal penting.
+- [DONE] Catat keputusan seni bina, aliran Accessibility, tap engine, game state dan sekatan ujian dalam `docs/architecture.md`.
 
 Kriteria selesai: struktur difahami, branch kerja tersedia dan tiada fungsi asal dibuang tanpa sebab serta pengganti yang disahkan.
 
@@ -65,9 +65,9 @@ Status: [WIP]
 - [WIP] Audit kitaran hidup Accessibility Service.
 - [WIP] Baiki pengesanan servis aktif, terputus dan disambung semula menggunakan status servis serta heartbeat yang tamat tempoh.
 - [WIP] Pastikan Start hanya berjalan apabila servis benar-benar bersambung dan permission overlay tersedia.
-- [TODO] Pastikan Stop membatalkan semua callback dan gesture tertunda.
-- [TODO] Elakkan tap berganda, gesture bertindih dan loop selepas servis dimatikan.
-- [TODO] Urus keadaan apabila Android menghentikan proses atau servis.
+- [WIP] Pastikan Stop membuang callback tertunda dan invalidasi generation; gesture yang sudah diserahkan kepada Android mungkin sempat selesai kerana tiada API cancel khusus dalam aliran semasa.
+- [WIP] Elakkan tap berganda, gesture bertindih dan loop selepas servis dimatikan; tap seterusnya hanya dijadual selepas callback berjaya dan token lama diabaikan.
+- [WIP] Urus keadaan apabila Android menghentikan proses atau servis; heartbeat monotonic luput dan lifecycle callback membersihkan handler, tetapi ujian OEM masih TODO.
 - [WIP] Tambah diagnosis untuk kes accessibility toggle aktif tetapi sistem/HiOS tidak bind servis.
 - [WIP] Bezakan status Accessibility enabled, service connected melalui heartbeat, dan overlay permission.
 - [WIP] Paparkan ralat overlay/gesture dan kawalan refresh status dalam UI.
@@ -75,18 +75,18 @@ Status: [WIP]
 - [TODO] Sahkan dialog Privacy/Accessibility dan sambungan servis pada TECNO Pova Neo sebenar.
 
 ## Tap engine dan konfigurasi
-- [TODO] Kekalkan interval 100–3000 ms dan sahkan had input.
-- [TODO] Tambah pemilihan koordinat/posisi tap.
+- [WIP] Kekalkan interval 100–3000 ms dan sahkan had input 100–3000 ms pada UI dan servis.
+- [WIP] Tambah pemilihan koordinat/posisi tap melalui grid sembilan titik; ketepatan fizikal belum disahkan.
 - [TODO] Nilai sokongan berbilang titik tap berdasarkan keperluan dan had Android.
-- [TODO] Ambil kira resolusi, inset dan orientasi skrin.
-- [TODO] Simpan konfigurasi pengguna.
-- [TODO] Paparkan status apabila gesture gagal dihantar.
+- [WIP] Ambil kira resolusi dan orientasi melalui koordinat relatif; inset, cut-out dan multi-window masih perlu diuji.
+- [WIP] Simpan interval, tap position dan lokasi panel melalui SharedPreferences.
+- [WIP] Paparkan status apabila gesture ditolak atau dibatalkan; ujian paparan error masih menunggu CI/peranti.
 
 ## Floating control panel
-- [TODO] Baiki paparan selepas overlay permission diberikan.
-- [TODO] Tambah fungsi drag dan simpan posisi panel.
-- [TODO] Sediakan kawalan Start, Stop dan Hide yang konsisten.
-- [TODO] Elakkan panel berganda dan window leak.
+- [WIP] Baiki paparan selepas overlay permission diberikan melalui onServiceConnected dan event sistem; perlu sahkan pada HiOS.
+- [WIP] Tambah fungsi drag dan simpan posisi panel; ujian orientasi dan recreate masih belum dibuat.
+- [WIP] Sediakan kawalan Start, Stop dan Hide dengan satu panel dan guard servis/overlay.
+- [WIP] Elakkan panel berganda dan window leak melalui guard panel dan cleanup ketika pemasangan gagal; masih perlu diuji di peranti.
 - [TODO] Pastikan panel tidak menghalang kawalan aplikasi lain.
 - [TODO] Uji perubahan orientasi dan saiz paparan.
 
@@ -104,21 +104,21 @@ Kriteria selesai: tiada tap selepas Stop, tiada panel/servis berganda dan ujian 
 ---
 
 # FASA 2 — Clicker Game Engine
-Status: [TODO]
+Status: [WIP]
 
 ## Logik permainan
-- [TODO] Asingkan pengiraan game daripada UI Compose.
-- [TODO] Audit coin, tap power, level dan progress.
-- [TODO] Sahkan harga upgrade dan pengurangan coin.
-- [TODO] Cegah nilai negatif, overflow dan data tidak sah.
-- [TODO] Tetapkan tingkah laku Reset dan pengesahan pengguna.
-- [TODO] Pastikan progress level dipaparkan dengan tepat.
+- [WIP] Asingkan pengiraan game daripada UI Compose melalui `ClickerGameState` immutable.
+- [WIP] Audit coin, tap power, level dan progress; pengiraan kini berada dalam model berasingan.
+- [WIP] Sahkan harga upgrade dan pengurangan coin secara atomik dalam model; ujian unit telah ditulis tetapi belum lulus CI.
+- [WIP] Cegah nilai negatif, overflow dan data tidak sah melalui validasi constructor, sanitation serta guard operasi.
+- [WIP] Tetapkan tingkah laku Reset dengan pengesahan dialog sebelum data dikosongkan.
+- [WIP] Pastikan level/progress dikira daripada baki coin; ujian matematik telah ditambah.
 
 ## Penyimpanan data
 - [TODO] Audit SharedPreferences sedia ada.
-- [TODO] Pastikan coin dan upgrade disimpan secara konsisten.
+- [WIP] Pastikan coin dan upgrade disimpan melalui key lama `score` dan `power` untuk mengekalkan data pengguna.
 - [TODO] Uji pemulihan selepas aplikasi ditutup atau proses dihentikan.
-- [TODO] Kendalikan data lama atau rosak.
+- [WIP] Kendalikan nilai lama/rosak dengan sanitation semasa load; pemulihan process/device masih belum diuji.
 - [TODO] Tentukan keperluan migrasi sebelum menukar format penyimpanan.
 
 ## Ujian Clicker Game
@@ -133,34 +133,34 @@ Kriteria selesai: pengiraan tepat, progress kekal selepas aplikasi ditutup dan t
 ---
 
 # FASA 3 — UI/UX Redesign
-Status: [TODO]
+Status: [WIP]
 
 ## Reka bentuk asas
 - [TODO] Reka semula halaman utama dengan hierarki maklumat jelas.
-- [TODO] Kemaskan top app bar dan bottom navigation.
-- [TODO] Selaraskan spacing, typography, warna, bentuk dan komponen.
-- [TODO] Jadikan komponen umum boleh diguna semula melalui core/ui.
+- [WIP] Kemaskan top app bar dan bottom navigation dengan tab Auto, Game dan Settings.
+- [WIP] Selaraskan spacing, typography, warna, bentuk dan komponen menggunakan Material 3 reusable surfaces.
+- [WIP] Jadikan komponen umum boleh diguna semula melalui `core/ui`.
 - [TODO] Kekalkan identiti KirinClicker tanpa hiasan yang mengganggu fungsi.
 
 ## Auto Clicker UI
-- [TODO] Susun kawalan interval dan tap position.
-- [TODO] Paparkan status Accessibility dan overlay.
-- [TODO] Sediakan arahan permission yang jelas.
+- [WIP] Susun kawalan interval dan tap position dalam panel berasingan.
+- [WIP] Paparkan status Accessibility, live connection dan overlay sebagai keadaan berasingan.
+- [WIP] Sediakan arahan permission termasuk troubleshooting TECNO/HiOS dan had approval sistem.
 - [TODO] Selaraskan UI dengan keadaan servis sebenar.
 - [TODO] Pastikan Start/Stop mudah dicapai.
 
 ## Clicker Game UI
-- [TODO] Reka semula paparan coin, tap power, level dan progress.
+- [WIP] Reka semula paparan coin, tap power, level dan progress dalam panel Material 3.
 - [TODO] Perbaiki butang tap dan maklum balas interaksi.
-- [TODO] Reka paparan upgrade dan reset yang jelas.
+- [WIP] Reka paparan upgrade dan reset dengan state enablement serta dialog pengesahan.
 - [TODO] Gunakan animasi tanpa menjejaskan prestasi.
 
 ## Settings, tema dan aksesibiliti
-- [TODO] Pindahkan Settings kepada halaman khusus.
-- [TODO] Paparkan versi daripada sumber versi tunggal.
-- [TODO] Tambah tema cerah dan gelap.
-- [TODO] Sediakan maklumat aplikasi dan pilihan berkaitan.
-- [TODO] Pastikan navigasi dan Android Back berfungsi.
+- [WIP] Pindahkan Settings kepada halaman khusus.
+- [WIP] Paparkan versi daripada `BuildConfig.VERSION_NAME`.
+- [WIP] Tambah tema cerah dan gelap serta menyimpan pilihan lokal.
+- [WIP] Sediakan maklumat aplikasi dan pilihan tema.
+- [WIP] Pastikan bottom navigation dan Android Back dari halaman sekunder kembali ke Auto.
 - [TODO] Uji telefon kecil/besar, tablet dan orientasi disokong.
 - [TODO] Semak kontras, saiz sentuhan, content description dan font scaling.
 
@@ -169,21 +169,21 @@ Kriteria selesai: semua skrin konsisten, responsif dan tidak memotong kandungan 
 ---
 
 # FASA 4 — Quality Assurance
-Status: [TODO]
+Status: [WIP]
 
 ## Ujian automatik
-- [TODO] Tambah unit test untuk logik Auto Clicker yang boleh diuji tanpa UI Android.
-- [TODO] Tambah unit test untuk pengiraan Clicker Game.
+- [WIP] Tambah unit test untuk posisi tap dan heartbeat; ujian belum disahkan lulus CI.
+- [WIP] Tambah unit test untuk tap, upgrade, sanitation, overflow, level dan progress; menunggu keputusan CI.
 - [TODO] Uji versionCode dan versionName.
 - [TODO] Uji penyimpanan dan pemulihan data.
 - [TODO] Tambah instrumented test untuk fungsi kritikal yang sesuai.
 
 ## Pemeriksaan statik dan build
-- [TODO] Jalankan Android Lint.
-- [TODO] Semak amaran compiler Kotlin dan Gradle.
-- [TODO] Jalankan Debug build.
-- [TODO] Jalankan Stable/Release build.
-- [TODO] Jalankan Pre-release build.
+- [WIP] Jalankan Android Lint melalui CI.
+- [WIP] Semak amaran compiler Kotlin dan Gradle selepas CI memberi keputusan.
+- [WIP] Jalankan Debug build dalam pipeline CI.
+- [WIP] Jalankan Stable/Release build dalam pipeline CI.
+- [WIP] Jalankan Pre-release build dalam pipeline CI.
 - [TODO] Semak manifest merger dan dependency.
 - [TODO] Semak applicationId, versionName, versionCode dan output APK.
 
@@ -212,8 +212,8 @@ Status: [TODO]
 ## GitHub Actions
 - [TODO] Audit Android CI, Stable APK Release, Pre-release APK dan Auto Changelog.
 - [TODO] Pastikan tiada workflow pendua untuk tugas release yang sama.
-- [TODO] Pastikan CI menjalankan ujian, lint dan build berkaitan.
-- [TODO] Pastikan release gagal jika ujian atau signing gagal.
+- [WIP] Pastikan CI menjalankan lint, JVM unit test dan tiga varian build; keputusan terkini belum diterima.
+- [WIP] Pastikan release gagal jika lint/unit test atau signing gagal; perlukan run workflow release sebenar.
 - [TODO] Pastikan nama APK jelas dan checksum disediakan.
 - [TODO] Pastikan APK release dimuat naik ke GitHub Releases, bukan artifact sahaja.
 - [TODO] Pastikan Pre-release ditandakan sebagai prerelease.
@@ -222,8 +222,8 @@ Status: [TODO]
 ## Signing dan konfigurasi release
 - [TODO] Semak secret signing yang diperlukan oleh workflow.
 - [TODO] Sahkan keystore produksi boleh dibaca dan tidak berada dalam repository.
-- [TODO] Sahkan APK Stable menggunakan keystore produksi.
-- [TODO] Sahkan signature APK sebelum penerbitan.
+- [WIP] Tambah pemeriksaan signer certificate Stable terhadap keystore produksi; pengesahan sebenar belum dibuat.
+- [WIP] Sahkan signature APK melalui apksigner dan certificate digest sebelum penerbitan; perlukan ujian workflow dengan keystore sebenar.
 - [TODO] Sahkan konfigurasi signing dan applicationId Pre-release.
 - [TODO] Semak permission token GitHub Actions dan concurrency.
 
@@ -273,6 +273,20 @@ Kriteria selesai: semua pemeriksaan release lulus, APK Stable diterbitkan dengan
 4. Jika skop berubah, kemas kini roadmap sebelum atau bersama perubahan kod.
 5. Jangan tanda satu fasa [DONE] jika kriteria selesai belum dipenuhi.
 6. Build berjaya sahaja tidak bermaksud release selesai; pemasangan, fungsi, signing dan ujian akhir wajib disahkan.
+
+## Rekod pelaksanaan — 2026-12-07
+
+- Branch kerja kekal `dev/foundation-accessibility-fix`; `main` tidak diubah.
+- Model tap bersama dipindahkan ke `core/automation/AutoClickerSettings.kt` supaya platform service dan feature UI menggunakan satu sumber.
+- Auto Clicker: status enabled/connected/overlay dipisahkan; heartbeat menggunakan `elapsedRealtime`; gesture loop menunggu callback sebelum menjadual tap seterusnya; sembilan titik tap relatif; panel drag, Hide dan penyimpanan posisi; cleanup overlay jika pemasangan separa gagal.
+- Clicker Game: state immutable; guard overflow/nilai tidak sah; upgrade atomik; reset menggunakan dialog pengesahan; key simpanan `score` dan `power` dikekalkan.
+- UI: theme cerah/gelap, Settings page, bottom navigation Auto/Game/Settings dan Android Back.
+- CI: Android Lint + JVM unit test + Debug/Release/Pre-release build; versi action ditingkatkan kepada `checkout@v7`, `setup-java@v6`, `setup-gradle@v6` dan `upload-artifact@v7`.
+- Release: Stable workflow mempunyai pemeriksaan certificate APK, tetapi release notes Stable untuk versi semasa belum wujud dan keystore/secret produksi belum diuji.
+- CI run `47752521441` gagal semasa mengambil dependency daripada Maven Central dengan HTTP 429 sebelum ujian Kotlin bermula. Run `47752738623` dibatalkan oleh concurrency apabila push seterusnya tiba. Run `47753080622` masih berjalan pada semakan terakhir. Tiada run tersebut boleh dianggap sebagai kelulusan penuh.
+- Ujian pada TECNO Pova Neo/HiOS, permission Privacy/Accessibility, rotation, persistence selepas process death dan production signing masih belum disahkan.
+
+---
 
 ## Release policy
 - Pembangunan dan ujian dibuat pada branch pembangunan.
