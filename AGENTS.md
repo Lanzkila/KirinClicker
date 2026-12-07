@@ -1,22 +1,23 @@
 # Arahan Pembangunan — KirinClicker
 
-Arahan ini wajib dibaca sebelum mengubah kod, konfigurasi, dokumentasi, workflow atau fail release dalam repositori ini. Semak juga `roadmap.txt` dan README sebelum memulakan kerja.
+Arahan ini wajib dibaca sebelum mengubah kod, konfigurasi, dokumentasi, workflow atau fail release dalam repositori ini. Semak README dan roadmap platform berkaitan sebelum memulakan kerja: `roadmap.txt` untuk Android, serta `docs/windows-roadmap.md` dan `docs/windows-development-guide.md` untuk Windows.
 
 ## 1. Skop repositori
 
-KirinClicker ialah aplikasi Android yang menggabungkan Auto Clicker berasaskan Android Accessibility Service dan Clicker Game. Stack semasa ialah Kotlin, Jetpack Compose, Material 3, Android Gradle Plugin dan Gradle.
+KirinClicker mempunyai dua sasaran platform dalam satu repositori: aplikasi Android dan edisi desktop Windows untuk PC/laptop. Aplikasi Android sedia ada menggunakan Kotlin, Jetpack Compose, Material 3, Android Gradle Plugin dan Gradle. Edisi Windows dibangunkan secara berasingan di bawah `windows/`; framework dan toolchain Windows mesti dipilih serta direkodkan dalam Fasa W0 sebelum implementation.
 
 Utamakan:
 - Android app, APK, Kotlin, Compose, Android lifecycle dan penyimpanan data tempatan.
-- Auto Clicker, Accessibility Service, floating overlay dan keserasian OEM seperti TECNO/HiOS.
-- Clicker Game, logik coin/upgrade/level dan persistensi progress.
-- GitHub Actions, CI, signing, versioning, release notes dan dokumentasi projek.
+- Auto Clicker Android, Accessibility Service, floating overlay dan keserasian OEM seperti TECNO/HiOS.
+- Clicker Game Android, logik coin/upgrade/level dan persistensi progress.
+- Windows desktop app, native input lifecycle, hotkey, floating panel, DPI/multi-monitor, profiles dan Clicker Game desktop.
+- GitHub Actions, CI, signing, versioning, release notes dan dokumentasi projek untuk kedua-dua platform.
 
 Jangan masukkan kod atau dependency projek lain yang tidak berkaitan. Plugin L4D2, SourceMod, VScript, tema Blogger atau projek web hanya termasuk jika skop repositori ini benar-benar berubah dan pengguna meminta secara khusus.
 
 ## 2. Rujukan wajib dan roadmap
 
-1. Baca `roadmap.txt` sebelum memulakan setiap tugasan.
+1. Untuk Android, baca `roadmap.txt`. Untuk Windows, baca `docs/windows-roadmap.md` dan `docs/windows-development-guide.md` sebelum memulakan setiap tugasan.
 2. Periksa kod sebenar, struktur fail, konfigurasi, sejarah perubahan dan workflow berkaitan sebelum membuat andaian.
 3. Gunakan status roadmap dengan tepat:
    - `[TODO]`: belum dimulakan atau menunggu giliran.
@@ -125,6 +126,8 @@ Ujian minimum mengikut perubahan:
 ## 9. GitHub Actions, signing dan release
 
 - Semak semua `.github/workflows/*.yml` yang berkaitan sebelum mengubah workflow.
+- Kekalkan CI, Pre-release dan Stable Release Android berasingan daripada Windows CI/Release.
+- Windows workflow mesti menggunakan Windows runner dan path filter yang tidak mengganggu pipeline Android.
 - Kekalkan pemisahan CI, Pre-release, Stable Release dan changelog jika peranan tersebut masih berbeza.
 - Elakkan workflow pendua, trigger release tidak sengaja, race condition dan permission token berlebihan.
 - Jangan cetak secret, keystore, password, token atau kandungan credential dalam log atau commit.
