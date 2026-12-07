@@ -1,3 +1,4 @@
+using Xunit;
 using KirinClicker.WindowsApp.Storage;
 namespace KirinClicker.Windows.Tests;
 public sealed class LocalSettingsStoreTests
