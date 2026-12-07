@@ -250,7 +250,7 @@ class ClickAccessibilityService : AccessibilityService() {
         panel = null
     }
 
-    private companion object {
+    companion object {
         @Volatile
         private var connectedService = false
 
