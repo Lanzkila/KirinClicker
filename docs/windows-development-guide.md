@@ -25,7 +25,7 @@ Sebelum kerja:
 4. Simpan arahan, architecture decision record, test plan dan roadmap Windows di bawah `docs/`.
 5. Gunakan `windows/` untuk source, test project dan packaging Windows sahaja.
 
-Struktur sasaran (boleh dilaraskan dalam Fasa W0/W1 dengan sebab yang dicatatkan):
+Struktur source yang telah diwujudkan (folder packaging hanya perlu ditambah apabila installer mula dibina):
 
 ```text
 windows/
@@ -50,17 +50,14 @@ Jangan cipta folder kosong atau placeholder source yang tidak digunakan. Wujudka
 
 ## 3. Pemilihan teknologi
 
-Jangan menganggap stack Android boleh digunakan terus di Windows. Pada Fasa W0, bandingkan pilihan UI/runtime Windows native dan pilih satu berdasarkan:
-- sokongan Windows sasaran;
-- kestabilan toolchain dan long-term support;
-- penggunaan RAM/CPU dan saiz distribution;
-- keupayaan native window/input/hotkey;
-- accessibility dan keyboard navigation;
-- automated testing;
-- packaging, update dan signing;
-- kemudahan penyelenggaraan.
+Jangan menganggap stack Android boleh digunakan terus di Windows. Keputusan awal yang diterima dalam ADR-0001 ialah:
+- C# + WPF untuk desktop UI.
+- .NET 10 LTS sebagai target framework.
+- Win32 `SendInput` untuk input mouse, dengan `SetCursorPos` dan `GetCursorPos` bagi koordinat.
+- `IClickInput` sebagai abstraction supaya click engine boleh diuji tanpa menghantar input fizikal.
+- Windows 11 x64 sebagai sasaran preview pertama. Sokongan Windows 10 dan edisi lain belum diisytiharkan.
 
-Catat keputusan, versi toolchain, dependency, risiko dan alternatif yang ditolak di bawah `docs/windows/`. Jangan tambah framework besar sebelum pemilihan tersebut dibuat.
+Lihat [ADR-0001](windows/architecture-decisions/ADR-0001-wpf-dotnet10.md). Sebarang perubahan framework/toolchain mesti direkodkan sebagai ADR baharu di bawah `docs/windows/architecture-decisions/`.
 
 ## 4. Piawaian kod
 
@@ -106,7 +103,21 @@ Windows input automation tidak sama dengan Android Accessibility Service.
 
 ## 8. Build dan tests
 
-Sediakan arahan sebenar selepas framework dipilih; jangan menyalin command .NET/Visual Studio yang belum disahkan kepada README sebagai arahan wajib.
+Windows source semasa menggunakan .NET 10 dan WPF. Jalankan arahan berikut dari root repo pada Windows:
+
+```powershell
+dotnet --info
+dotnet restore windows/KirinClicker.Windows.sln
+dotnet build windows/KirinClicker.Windows.sln --configuration Debug
+dotnet test windows/tests/KirinClicker.Windows.Tests/KirinClicker.Windows.Tests.csproj --configuration Release
+dotnet run --project windows/src/KirinClicker.WindowsApp/KirinClicker.WindowsApp.csproj
+```
+
+Self-contained x64 preview:
+
+```powershell
+dotnet publish windows/src/KirinClicker.WindowsApp/KirinClicker.WindowsApp.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/windows
+```
 
 Minimum QA:
 - Unit test untuk scheduling, interval, cancellation dan state transition.
