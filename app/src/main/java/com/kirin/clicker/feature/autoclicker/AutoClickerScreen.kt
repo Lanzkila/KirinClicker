@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kirin.clicker.app.accessibility.ClickerAccessibilityStatus
+import com.kirin.clicker.core.automation.AutoClickerPreferenceKeys
+import com.kirin.clicker.core.automation.TapPosition
 import com.kirin.clicker.core.ui.KirinPanel
 
 @Composable
