@@ -8,6 +8,11 @@ data class ClickerGameState(
     val coins: Long = 0L,
     val tapPower: Int = 1
 ) {
+    init {
+        require(coins >= 0L) { "Coin balance cannot be negative." }
+        require(tapPower >= 1) { "Tap power must be positive." }
+    }
+
     val level: Long
         get() = (coins / COINS_PER_LEVEL) + 1L
 
