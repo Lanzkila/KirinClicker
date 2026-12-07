@@ -2,6 +2,8 @@ package com.kirin.clicker.feature.autoclicker
 
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -17,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -35,10 +40,27 @@ fun AutoClickerScreen(
     onOpenAccessibility: () -> Unit,
     onOpenOverlayPermission: () -> Unit
 ) {
-    var interval by remember { mutableIntStateOf(prefs.getInt("interval", 500).coerceIn(100, 3000)) }
+    var interval by remember {
+        mutableIntStateOf(
+            prefs.getInt(AutoClickerPreferenceKeys.INTERVAL_MS, 500)
+                .coerceIn(100, 3000)
+        )
+    }
+    var tapPosition by remember {
+        mutableStateOf(
+            TapPosition.fromStorageKey(
+                prefs.getString(AutoClickerPreferenceKeys.TAP_POSITION, null)
+            )
+        )
+    }
 
     LaunchedEffect(interval) {
-        prefs.edit().putInt("interval", interval).apply()
+        prefs.edit().putInt(AutoClickerPreferenceKeys.INTERVAL_MS, interval).apply()
+    }
+    LaunchedEffect(tapPosition) {
+        prefs.edit()
+            .putString(AutoClickerPreferenceKeys.TAP_POSITION, tapPosition.storageKey)
+            .apply()
     }
 
     val statusTitle = when {
@@ -56,16 +78,18 @@ fun AutoClickerScreen(
         !accessStatus.overlayGranted ->
             "Accessibility sudah connect. Benarkan Kirin Clicker memaparkan floating control di atas aplikasi lain."
         else ->
-            "Accessibility dan overlay telah dikesan. Floating control sepatutnya tersedia apabila servis menerima event sistem."
+            "Accessibility dan overlay telah dikesan. Floating control tersedia apabila servis menerima event sistem."
     }
 
     val statusColor = when {
         accessStatus.isReady -> Color(0xFF2E7D32)
         accessStatus.isEnabled && accessStatus.isConnected -> Color(0xFFB26A00)
-        else -> Color(0xFFB3261E)
+        else -> MaterialTheme.colorScheme.error
     }
 
     val serviceErrorMessage = when (accessStatus.lastServiceError) {
+        "SERVICE_NOT_CONNECTED" ->
+            "Servis belum menerima sambungan aktif daripada Android."
         "OVERLAY_PERMISSION_REQUIRED" ->
             "Sistem belum memberikan kebenaran paparan overlay."
         "OVERLAY_SECURITY_EXCEPTION" ->
@@ -76,13 +100,15 @@ fun AutoClickerScreen(
             "Floating window gagal dimulakan. Tutup dan buka semula aplikasi selepas menyemak permission."
         "GESTURE_REJECTED" ->
             "Android menolak arahan tap. Hentikan auto tap dan sambungkan semula Accessibility."
+        "GESTURE_CANCELLED" ->
+            "Android membatalkan gesture. Auto tap dihentikan untuk mengelakkan loop yang tidak menghasilkan tap."
         else -> null
     }
 
     KirinPanel("Tap interval", "Delay between automatic taps") {
         Text(
             "$interval ms",
-            color = Color(0xFF6750A4),
+            color = MaterialTheme.colorScheme.primary,
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold
         )
@@ -92,9 +118,51 @@ fun AutoClickerScreen(
             valueRange = 100f..3000f
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Fast · 100 ms", color = Color.Gray, fontSize = 11.sp)
-            Text("Slow · 3000 ms", color = Color.Gray, fontSize = 11.sp)
+            Text("Fast · 100 ms", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text("Slow · 3000 ms", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
+    }
+
+    KirinPanel("Tap position", "Pilih lokasi tap yang akan digunakan pada paparan semasa") {
+        val rows = listOf(
+            listOf(TapPosition.TOP_LEFT, TapPosition.TOP_CENTER, TapPosition.TOP_RIGHT),
+            listOf(TapPosition.CENTER_LEFT, TapPosition.CENTER, TapPosition.CENTER_RIGHT),
+            listOf(TapPosition.BOTTOM_LEFT, TapPosition.BOTTOM_CENTER, TapPosition.BOTTOM_RIGHT)
+        )
+        rows.forEach { rowPositions ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                rowPositions.forEach { position ->
+                    val selected = tapPosition == position
+                    OutlinedButton(
+                        onClick = { tapPosition = position },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 3.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            contentColor = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                    ) {
+                        Text(position.label, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+        Text(
+            "Selected: " + tapPosition.label + ". Kedudukan dikira semula mengikut resolusi dan orientasi semasa.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp
+        )
     }
 
     KirinPanel("Accessibility connection", "Semakan servis, privacy access dan floating permission") {
@@ -104,7 +172,7 @@ fun AutoClickerScreen(
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
-        Text(statusDescription, color = Color.Gray, fontSize = 12.sp)
+        Text(statusDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         TextButton(onClick = onRefreshAccessStatus) {
             Text("Refresh connection status")
         }
@@ -112,7 +180,7 @@ fun AutoClickerScreen(
         if (serviceErrorMessage != null) {
             Text(
                 serviceErrorMessage,
-                color = Color(0xFFB3261E),
+                color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp
             )
         }
@@ -140,13 +208,13 @@ fun AutoClickerScreen(
 
         Text(
             "Panduan TECNO/HiOS: Settings → Accessibility → Downloaded apps → Kirin Clicker Auto Tap → hidupkan dan sahkan Allow. Jika servis kerap terhenti, semak Phone Master → Auto-start management dan tetapan Battery/Power saving; benarkan aplikasi berjalan di latar belakang. Nama menu mungkin berbeza mengikut versi HiOS.",
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp
         )
 
         Text(
             "Kirin Clicker tidak boleh meluluskan atau memintas Privacy/Accessibility secara automatik. Pengesahan itu mesti dibuat sendiri melalui tetapan sistem Android.",
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium
         )
