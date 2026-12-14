@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,15 +21,31 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun KirinHeroCard(eyebrow: String, title: String, description: String) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF211B2B)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
         shape = RoundedCornerShape(26.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(22.dp)) {
-            Text(eyebrow, color = Color(0xFFD0BCFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                eyebrow,
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(8.dp))
-            Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text(
+                title,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(6.dp))
-            Text(description, color = Color(0xFFE4DFEA), fontSize = 13.sp)
+            Text(
+                description,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontSize = 13.sp
+            )
         }
     }
 }
@@ -42,17 +58,27 @@ fun KirinPanel(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
         shape = RoundedCornerShape(22.dp)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-            content = {
-                Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = Color.Gray, fontSize = 12.sp)
-                content()
-            }
-        )
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text(
+                title,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp
+            )
+            content()
+        }
     }
 }

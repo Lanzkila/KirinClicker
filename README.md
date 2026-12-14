@@ -1,6 +1,6 @@
 # KirinClicker
 
-**KirinClicker** is an Android application that brings together two simple experiences in one Material 3 interface: an **Auto Clicker** for automated screen tapping and a **Clicker Game** for casual tapping and progression.
+**KirinClicker** is a multi-platform project with an Android app and a separate Windows desktop edition. Both provide an **Auto Clicker** and a **Clicker Game**, while each platform keeps its own input engine, UI, storage, build and release workflow.
 
 > Configure your tapping interval, control the accessibility-based floating panel, or switch to the built-in clicker game.
 
@@ -17,13 +17,22 @@
 | Language | Kotlin |
 | License | See repository license, if provided |
 
+## Windows desktop edition
+
+A Windows edition for PC and laptop is planned in the same repository. Its source workspace is `windows/`; Windows-specific instructions and roadmap are maintained separately in:
+
+- [Windows development guide](docs/windows-development-guide.md)
+- [Windows roadmap](docs/windows-roadmap.md)
+
+**Status:** a first Windows desktop source preview is implemented under `windows/`. Windows CI, automated tests and runtime/device verification are still required before calling it stable or release-ready. The Android app remains independent.
+
 ## Main features
 
-- **Auto Clicker** — configure the tap interval from 100 ms to 3000 ms.
-- **Floating controls** — use the accessibility-powered panel to start, stop, or hide the controls.
+- **Auto Clicker** — configure the tap interval from 100 ms to 3000 ms and choose one of nine adaptive tap positions.
+- **Floating controls** — start/stop tapping, drag the panel, and keep its position saved on the device.
 - **Clicker Game** — tap to earn coins, improve tap power, and progress through levels.
-- **Local progress** — game progress is saved on the device.
-- **Material 3 UI** — switch between Auto Clicker and Game from the app navigation.
+- **Local progress** — game progress is saved on the device with safe coin/upgrade boundaries and reset confirmation.
+- **Material 3 UI** — switch between Auto Clicker, Game and a full-page Settings screen with persistent light/dark themes.
 
 <details>
 <summary><strong>Auto Clicker — how it works</strong></summary>
@@ -35,7 +44,11 @@
 5. Set the tapping interval (100–3000 ms).
 6. Press **Start** when you are ready. Press **Stop** to stop tapping.
 
-**Important:** tapping does not begin automatically when the service connects. You must explicitly press **Start**. The current implementation performs taps at the centre of the screen.
+**Important:** tapping does not begin automatically when the service connects. You must explicitly press **Start**. Select one of the nine tap targets in the Auto Clicker screen. The selected point is normalized to the current display bounds, so it adapts to screen-size and orientation changes. Drag the floating panel by its title to reposition it; its location is saved on the device.
+
+**TECNO / HiOS troubleshooting:** open Settings → Accessibility → Downloaded apps → Kirin Clicker Auto Tap, switch it on, and accept the Android/HiOS confirmation dialog. Return to KirinClicker and check the **Accessibility connection** status. If the service is enabled but does not connect, turn it off and on again and confirm the prompt. If HiOS repeatedly stops the service, check Phone Master → Auto-start management and the app's Battery / Power saving settings; allow background activity where those options are available. Menu names vary by HiOS version.
+
+KirinClicker cannot grant or bypass Android's protected Accessibility/Privacy approval. The user must approve that permission in system settings. The app now reports Accessibility enablement, live service connection, and overlay access as separate states.
 
 </details>
 
@@ -52,15 +65,19 @@
 <details>
 <summary><strong>Project structure</strong></summary>
 
-The source code is separated by responsibility:
+The source code is separated by responsibility. Shared tap settings live in `core/automation` and are used by both the Android service and Auto Clicker screen:
 
 ```text
 app/src/main/java/com/kirin/clicker/
 ├── app/
 │   ├── MainActivity.kt
 │   └── accessibility/
-│       └── ClickAccessibilityService.kt
+│       ├── AccessibilityHeartbeatState.kt
+│       ├── ClickAccessibilityService.kt
+│       └── ClickerAccessibilityStatus.kt
 ├── core/
+│   ├── automation/
+│   │   └── AutoClickerSettings.kt
 │   ├── navigation/
 │   │   └── KirinBottomNavigation.kt
 │   └── ui/
@@ -69,8 +86,11 @@ app/src/main/java/com/kirin/clicker/
 └── feature/
     ├── autoclicker/
     │   └── AutoClickerScreen.kt
-    └── clickergame/
-        └── ClickerGameScreen.kt
+    ├── clickergame/
+    │   ├── ClickerGameScreen.kt
+    │   └── ClickerGameState.kt
+    └── settings/
+        └── SettingsScreen.kt
 ```
 
 - **app/** — Android entry points and platform-specific integrations, including the Activity and Accessibility Service.
@@ -113,7 +133,7 @@ You can start workflows manually from the **Actions** tab. Push-triggered publis
 - `.kirin-release-trigger` — stable release.
 - `.kirin-prerelease-trigger` — pre-release.
 
-The CI workflow also checks the Debug, Stable, and Pre-release build variants.
+The CI workflow runs Android Lint and JVM unit tests, then checks the Debug, Stable, and Pre-release build variants. Stable publishing verifies that the APK signer certificate matches the configured production keystore before a release can be published.
 
 </details>
 

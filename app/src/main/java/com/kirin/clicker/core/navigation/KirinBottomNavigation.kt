@@ -1,6 +1,7 @@
 package com.kirin.clicker.core.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Icon
@@ -23,6 +24,12 @@ fun KirinBottomNavigation(selectedIndex: Int, onSelect: (Int) -> Unit) {
             onClick = { onSelect(1) },
             icon = { Icon(Icons.Rounded.SportsEsports, contentDescription = null) },
             label = { Text("Game") }
+        )
+        NavigationBarItem(
+            selected = selectedIndex == 2,
+            onClick = { onSelect(2) },
+            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+            label = { Text("Settings") }
         )
     }
 }
