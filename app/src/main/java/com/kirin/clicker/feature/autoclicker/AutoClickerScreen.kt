@@ -2,13 +2,18 @@ package com.kirin.clicker.feature.autoclicker
 
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,6 +60,7 @@ fun AutoClickerScreen(
             )
         )
     }
+    var showAccessibilityDisclosure by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(interval) {
         prefs.edit().putInt(AutoClickerPreferenceKeys.INTERVAL_MS, interval).apply()
@@ -174,6 +181,13 @@ fun AutoClickerScreen(
             fontWeight = FontWeight.Bold
         )
         Text(statusDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(
+            "Kirin Clicker uses Accessibility to send taps only after you press Start. " +
+                "The service receives window-change events to manage its floating panel; " +
+                "it does not read screen text or window content.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp
+        )
         TextButton(onClick = onRefreshAccessStatus) {
             Text("Refresh connection status")
         }
@@ -188,7 +202,7 @@ fun AutoClickerScreen(
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
-                onClick = onOpenAccessibility,
+                onClick = { showAccessibilityDisclosure = true },
                 modifier = Modifier.weight(1f)
             ) {
                 androidx.compose.material3.Icon(
@@ -207,6 +221,10 @@ fun AutoClickerScreen(
             }
         }
 
+        TextButton(onClick = { showAccessibilityDisclosure = true }) {
+            Text("Review Accessibility explanation")
+        }
+
         Text(
             "Panduan TECNO/HiOS: Settings → Accessibility → Downloaded apps → Kirin Clicker Auto Tap → hidupkan dan sahkan Allow. Jika servis kerap terhenti, semak Phone Master → Auto-start management dan tetapan Battery/Power saving; benarkan aplikasi berjalan di latar belakang. Nama menu mungkin berbeza mengikut versi HiOS.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -218,6 +236,66 @@ fun AutoClickerScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium
+        )
+    }
+
+    if (showAccessibilityDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showAccessibilityDisclosure = false },
+            title = {
+                Text("Accessibility permission: disclosure and consent")
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("Why it is needed", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Kirin Clicker uses Android AccessibilityService to perform repeated " +
+                            "tap gestures at the position and interval you select. Tapping " +
+                            "Start in the floating control is required before any repeated taps begin."
+                    )
+                    Text("Information accessed", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Android sends window-change events to this service. An event may " +
+                            "include the package identifier of the app currently in front. " +
+                            "Kirin Clicker uses this only to manage the floating control. " +
+                            "The service cannot retrieve window content and does not read " +
+                            "screen text, passwords, or the content of other apps."
+                    )
+                    Text("Use and sharing", fontWeight = FontWeight.Bold)
+                    Text(
+                        "These service events are processed on this device and are not " +
+                            "sent to Kirin Clicker servers. Your tap interval and selected " +
+                            "tap position are stored locally in app preferences."
+                    )
+                    Text("What the taps can do", fontWeight = FontWeight.Bold)
+                    Text(
+                        "While running, the service sends taps to the selected position " +
+                            "in the currently visible app. A tap may activate any button " +
+                            "or control at that location. Stop Auto Clicker before opening " +
+                            "sensitive screens or whenever you no longer need it."
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showAccessibilityDisclosure = false
+                        onOpenAccessibility()
+                    }
+                ) {
+                    Text("Agree and continue")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAccessibilityDisclosure = false }) {
+                    Text("Do not agree")
+                }
+            }
         )
     }
 }

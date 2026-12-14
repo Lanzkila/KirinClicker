@@ -1,6 +1,6 @@
 # KirinClicker — Development Roadmap
 
-Tarikh kemas kini: 2026-12-07
+Tarikh kemas kini: 2026-12-15
 Repositori: https://github.com/Lanzkila/KirinClicker
 Branch asas: main
 Versi asas audit: 1.0.1
@@ -72,7 +72,9 @@ Status: [WIP]
 - [WIP] Bezakan status Accessibility enabled, service connected melalui heartbeat, dan overlay permission.
 - [WIP] Paparkan ralat overlay/gesture dan kawalan refresh status dalam UI.
 - [WIP] Paparkan panduan pemulihan permission Privacy/Accessibility dan tetapan latar belakang HiOS tanpa cuba memintas kawalan keselamatan Android.
-- [TODO] Sahkan dialog Privacy/Accessibility dan sambungan servis pada TECNO Pova Neo sebenar.
+- [WIP] Tambah disclosure Accessibility berasingan yang menerangkan event window-change, had akses kandungan skrin, kegunaan data dan risiko kesan tap; pilihan setuju/tidak setuju mesti dibuat sebelum membuka Settings.
+- [TODO] Uji kedua-dua aliran persetujuan (setuju dan menolak), buka semula disclosure, dan sahkan dialog Privacy/Accessibility serta sambungan servis pada TECNO Pova Neo sebenar.
+- [TODO] Lengkapkan Accessibility API declaration dan demo video untuk Play Console; disclosure dalam aplikasi sahaja tidak menjamin kelulusan atau pemasangan APK sideload.
 
 ## Tap engine dan konfigurasi
 - [WIP] Kekalkan interval 100–3000 ms dan sahkan had input 100–3000 ms pada UI dan servis.
